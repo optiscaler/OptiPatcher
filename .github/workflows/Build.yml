@@ -13,6 +13,10 @@ env:
 permissions:
   contents: write
 
+concurrency:
+  group: rolling-release
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -51,6 +55,7 @@ jobs:
           git fetch --tags
 
           $base = git describe --tags --abbrev=0 --match "v*" 2>$null
+
           if ($base) {
             $range = "$base..HEAD"
           } else {
@@ -67,14 +72,21 @@ jobs:
           @"
           ## Rolling Release
 
-          **Base version:** $base  
-          **Build commit:** `${{ github.sha }}`  
+          **Base version:** $base
+          **Build commit:** `${{ github.sha }}`
           **Build date:** $(Get-Date -Format "yyyy-MM-dd HH:mm")
 
           ### Changes since last release
-
           $commits
           "@ | Out-File release-notes.md -Encoding utf8
+
+      - name: Move rolling tag to current commit
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -f rolling ${{ github.sha }}
+          git push -f origin refs/tags/rolling
 
       - name: Publish Rolling Release
         uses: ncipollo/release-action@v1
