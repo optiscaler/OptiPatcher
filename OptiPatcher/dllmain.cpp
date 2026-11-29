@@ -525,6 +525,21 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+
+        // For 11 November 2026
+        else
+        {
+            std::string_view pattern2("E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
+            auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 5);
+
+            if (patchAddress2 != nullptr)
+            {
+                std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+                patcher::PatchAddress(patchAddress2, &patch);
+            }
+
+            _patchResult = patchAddress2 != nullptr;
+        }
     }
 
     // Halo: Campaign Evolved
