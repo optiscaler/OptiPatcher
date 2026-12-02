@@ -1078,8 +1078,8 @@ static void CheckForPatch()
         }
     }
 
-    // Daemon X Machina: Titanic Scion, Vampire: The Masquerade - Bloodlines 2
-    else if (CHECK_UE(game) || CHECK_UE(bloodlines2))
+    // Daemon X Machina: Titanic Scion
+    else if (CHECK_UE(game))
     {
         std::string_view pattern("4C 89 B4 24 38 02 00 00 E8 ? ? ? ? 84 C0 75 09 C6 47 40");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 13);
@@ -1089,6 +1089,35 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x0C, 0x01 };
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
+        }
+    }
+
+    // Vampire: The Masquerade - Bloodlines 2
+    else if (CHECK_UE(bloodlines2))
+    {
+        std::string_view pattern("BA 90 12 00 00 84 C0 75");
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x0C, 0x01 };
+            patcher::PatchAddress(patchAddress, &patch);
+            _patchResult = true;
+        }
+
+        // Old versions
+        else
+        {
+            std::string_view pattern2("4C 89 B4 24 38 02 00 00 E8 ? ? ? ? 84 C0 75 09 C6 47 40");
+            auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 13);
+
+            if (patchAddress2 != nullptr)
+            {
+                std::vector<BYTE> patch = { 0x0C, 0x01 };
+                patcher::PatchAddress(patchAddress2, &patch);
+            }
+
+            _patchResult = patchAddress2 != nullptr;
         }
     }
 
