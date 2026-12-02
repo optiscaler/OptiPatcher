@@ -2103,7 +2103,7 @@ static void CheckForPatch()
 
         if (patchAddress != nullptr)
         {
-            std::vector<BYTE> patch = { 0xEB, 0x39 };
+            std::vector<BYTE> patch = { 0xEB };
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
