@@ -1298,6 +1298,13 @@ static void CheckForPatch()
         std::string_view pattern("84 C0 75 05 49 8B F7 EB 02 33 F6 41 8B 34 36 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 20);
 
+        // Newer Subnautica 2 builds
+        if (patchAddress == nullptr)
+        {
+            std::string_view pattern2("84 C0 74 03 49 8B ? 41 8B 34 36 E8 ? ? ? ? 84 C0 75");
+            patchAddress = (void*) scanner::GetAddress(exeModule, pattern2, 16);
+        }
+
         if (patchAddress != nullptr)
         {
             std::vector<BYTE> patch = { 0x0C, 0x01 };
@@ -2358,20 +2365,39 @@ static void CheckForPatch()
         std::string_view pattern3("40 53 48 83 EC ? 48 8B 89 ? ? ? ? E8 ? ? ? ? 3C");
         patchAddress = (void*) scanner::GetAddress(exeModule, pattern3, 0);
 
+        // Newer builds
+        if (patchAddress == nullptr)
+        {
+            std::string_view pattern3b(
+                "48 83 EC ? 48 8B 89 ? ? ? ? E8 ? ? ? ? 3C ? 75 ? E8 ? ? ? ? 84 C0 B9 01 00 00 00 "
+                "BA 04 00 00 00");
+            patchAddress = (void*) scanner::GetAddress(exeModule, pattern3b, 0);
+        }
+
         if (patchAddress != nullptr)
         {
             std::vector<BYTE> patch = { 0xB0, 0x00, 0xC3 }; // return false
             patcher::PatchAddress(patchAddress, &patch);
         }
 
+        // Skip matches that start inside a REX-prefixed instruction (e.g. 49 8B DD in engine code of newer builds)
         std::string_view pattern4("8B DD 65 48 8B 04 25");
-        patchAddress = (void*) scanner::GetAddress(exeModule, pattern4, 0);
-
-        if (patchAddress != nullptr)
+        start = 0;
+        do
         {
-            std::vector<BYTE> patch = { 0x90, 0x90 };
-            patcher::PatchAddress(patchAddress, &patch);
-        }
+            patchAddress = (void*) scanner::GetAddress(exeModule, pattern4, 0, start);
+            if (patchAddress != nullptr)
+            {
+                BYTE prev = *((BYTE*) patchAddress - 1);
+                if (prev < 0x40 || prev > 0x4F)
+                {
+                    std::vector<BYTE> patch = { 0x90, 0x90 };
+                    patcher::PatchAddress(patchAddress, &patch);
+                    break;
+                }
+                start = (uintptr_t) patchAddress + 1;
+            }
+        } while (patchAddress != nullptr);
     }
 
     // DLSSG
