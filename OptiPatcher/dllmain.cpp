@@ -3100,6 +3100,31 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress;
             }
         } while (patchAddress != nullptr);
+
+        // The D3D12 viewport only picks a swapchain provider that passes two extra vendor checks.
+        // FStreamlineD3D12DXGISwapchainProvider gates both on isNvidia, so without these the
+        // FSR3 swapchain is used and sl.dlss_g never gets to present.
+
+        // First check is a bare JMP to isNvidia, rel32 is needed to keep the pattern unique
+        std::string_view pattern2("E9 CF F2 39 FE CC 56 48 83 EC 20 48 89 CE 85 D2 74 08 48 89 F1");
+        auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 0);
+
+        if (patchAddress2 != nullptr)
+        {
+            // mov al, 1; ret
+            std::vector<BYTE> patch = { 0xB0, 0x01, 0xC3, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress2, &patch);
+        }
+
+        // Second check, still requires SL to be initialised
+        std::string_view pattern3("48 89 CE E8 ? ? ? ? 84 C0 74 0E 48 8B 4E 08");
+        auto patchAddress3 = (void*) scanner::GetAddress(exeModule, pattern3, 8);
+
+        if (patchAddress3 != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x0C, 0x01 };
+            patcher::PatchAddress(patchAddress3, &patch);
+        }
     }
 
     // DLSSG, Hogwarts Legacy
