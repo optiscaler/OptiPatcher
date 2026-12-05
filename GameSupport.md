@@ -46,7 +46,6 @@ TEMPLATE FOR NEW ENTRIES
 | Crimson Moon | ✔️ | ✅ |  |
 | Crisol: Theater of Idols | ✔️ | ✅ | _Demo should also be supported_ |
 | Cronos: The New Dawn | ✔️ | ✅ |  |
-| Crimson Desert | ❌ | ⛔ | Disabled for now ~~_Steam and Xbox, ignore driver version warning_~~ |
 | Daemon X Machina: Titanic Scion | ✔️ | ✅ | _SL checks patched, but DLSSG is hidden atm, requires manual activation. Check [special notes](#special-notes) <br> To make AL2/XeLL work properly, might require **Reflex - Force Enable** option through Fakenvapi_ |
 | Deadlink | ✔️ | N/A | _Only DX12, no XeSS mode_ |
 | Deadzone Rogue | ✔️ | ✅ | _Steam exe_ |
@@ -59,7 +58,7 @@ TEMPLATE FOR NEW ENTRIES
 | Destroy All Humans! 2 - Reprobed | ✔️ | ⛔ | _SL1_ |
 | Directive 8020 | ✔️ | ✅ |  |
 | DOOM Eternal (+ Sandbox) | ✔️ | N/A | _Sandbox exe also supported, RT working_ |
-| DOOM: The Dark Ages | ✔️ | ✅ | _Game Pass exe tested; use Borderless Windowed for Vulkan FSR-FG_ |
+| DOOM: The Dark Ages | ✔️ | ✅ | _Game Pass and Steam exe tested; use Borderless Windowed for Vulkan FSR-FG_ |
 | DragonSword : Awakening | ✔️ | ✅ |  |
 | Echo Point Nova | ✔️ | N/A |  |
 | Echoes of the End: Enhanced Edition | ✔️ | ✅ |  |
