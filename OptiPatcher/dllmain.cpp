@@ -2154,6 +2154,39 @@ static void CheckForPatch()
         }
     }
 
+    // DOOM: The Dark Ages
+    // Bypasses the Streamline vendor != NVIDIA gate and the two UI upscaler dropdown vendor checks
+    else if (exeName == "doomthedarkages.exe")
+    {
+        // Gate 1: Streamline init vendor check (`cmp [rip+vendorEnum], 1; je +rel8` -> `jmp +rel8`)
+        std::string_view patternStreamlineGate(
+            "83 3D ? ? ? ? 01 74 ? 0F B6 0D ? ? ? ? 48 8B 05 ? ? ? ? 39 58 08 0F 45 CB 88 0D ? ? ? ?");
+        auto patchAddrStreamlineGate = (void*) scanner::GetAddress(exeModule, patternStreamlineGate, 7);
+
+        // Gate 2A: UI upscaler dropdown DLSS vendor check #1 (`cmp rbp, 1; jne +rel8` -> `nop; nop`)
+        std::string_view patternDropdown1(
+            "4C 8B 7C 24 ? 4D 03 FE 49 83 7F 20 02 75 06 48 83 FD 01 75 ? 8B 43 0C 39 43 08");
+        auto patchAddrDropdown1 = (void*) scanner::GetAddress(exeModule, patternDropdown1, 19);
+
+        // Gate 2B: UI upscaler dropdown DLSS vendor check #2 (`cmp rbp, 1; jne +rel8` -> `nop; nop`)
+        std::string_view patternDropdown2(
+            "4C 8B 7C 24 ? 4D 03 FE 49 8B 47 20 48 83 F8 02 75 08 48 83 FD 01 75 ? "
+            "EB 06 48 83 F8 05 74 ? 8B 43 0C 39 43 08");
+        auto patchAddrDropdown2 = (void*) scanner::GetAddress(exeModule, patternDropdown2, 22);
+
+        if (patchAddrStreamlineGate != nullptr && patchAddrDropdown1 != nullptr && patchAddrDropdown2 != nullptr)
+        {
+            std::vector<BYTE> patchGate1 = { 0xEB };
+            patcher::PatchAddress(patchAddrStreamlineGate, &patchGate1);
+
+            std::vector<BYTE> patchGate2 = { 0x90, 0x90 };
+            patcher::PatchAddress(patchAddrDropdown1, &patchGate2);
+            patcher::PatchAddress(patchAddrDropdown2, &patchGate2);
+
+            _patchResult = true;
+        }
+    }
+
     // Lego Builder's Journey
     // Patching Nvidia name to enable DLSS on Turkish locale
     else if (exeName == "builder's journey.exe")
