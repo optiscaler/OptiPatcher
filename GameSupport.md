@@ -59,6 +59,7 @@ TEMPLATE FOR NEW ENTRIES
 | Destroy All Humans! 2 - Reprobed | ✔️ | ⛔ | _SL1_ |
 | Directive 8020 | ✔️ | ✅ |  |
 | DOOM Eternal (+ Sandbox) | ✔️ | N/A | _Sandbox exe also supported, RT working_ |
+| DOOM: The Dark Ages | ✔️ | ✅ | _Game Pass exe tested; use Borderless Windowed for Vulkan FSR-FG_ |
 | DragonSword : Awakening | ✔️ | ✅ |  |
 | Echo Point Nova | ✔️ | N/A |  |
 | Echoes of the End: Enhanced Edition | ✔️ | ✅ |  |
