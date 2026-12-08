@@ -655,6 +655,18 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+
+        // The gbx.DLSS.QualityMode handler maps 0 (Native AA) to SetDLSSMode(Off), which disables DLSS, and it
+        // returns early while DLSS is disabled, so no later quality change turns it back on. Sending 0 through the
+        // mode search like the other values (JNE -> JMP) picks DLAA, the first mode it checks.
+        std::string_view dlaaPattern("E8 ? ? ? ? 84 C0 74 ? 85 F6 75 ? 31 FF 31 C9 89 FA");
+        auto dlaaAddress = (void*) scanner::GetAddress(exeModule, dlaaPattern, 11);
+
+        if (dlaaAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0xEB };
+            patcher::PatchAddress(dlaaAddress, &patch);
+        }
     }
 
     // The Alters
