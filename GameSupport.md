@@ -173,6 +173,7 @@ TEMPLATE FOR NEW ENTRIES
 | SILENT HILL 2 Remake | ✔️ | ✅ |  |
 | SILENT HILL f | ✔️ | N/A |  |
 | SILENT HILL: Townfall | ✔️ | N/A |  |
+| Slitterhead | ✔️ | N/A | _No DLSS, but patches hardcoded RHI check in order to fix FSR3 inputs_ |
 | Solasta II | ✔️ | ✅ |  |
 | Soulstice | ✔️ | N/A |  |
 | South of Midnight | ✔️ | N/A |  |

@@ -2181,9 +2181,8 @@ static void CheckForPatch()
         auto patchAddrDropdown1 = (void*) scanner::GetAddress(exeModule, patternDropdown1, 19);
 
         // Gate 2B: UI upscaler dropdown DLSS vendor check #2 (`cmp rbp, 1; jne +rel8` -> `nop; nop`)
-        std::string_view patternDropdown2(
-            "4C 8B 7C 24 ? 4D 03 FE 49 8B 47 20 48 83 F8 02 75 08 48 83 FD 01 75 ? "
-            "EB 06 48 83 F8 05 74 ? 8B 43 0C 39 43 08");
+        std::string_view patternDropdown2("4C 8B 7C 24 ? 4D 03 FE 49 8B 47 20 48 83 F8 02 75 08 48 83 FD 01 75 ? EB 06 "
+                                          "48 83 F8 05 74 ? 8B 43 0C 39 43 08");
         auto patchAddrDropdown2 = (void*) scanner::GetAddress(exeModule, patternDropdown2, 22);
 
         if (patchAddrStreamlineGate != nullptr && patchAddrDropdown1 != nullptr && patchAddrDropdown2 != nullptr)
@@ -2217,6 +2216,32 @@ static void CheckForPatch()
                 // not an actual DLSS check patch
                 _patchResult = false;
             }
+        }
+    }
+
+    // Slitterhead
+    // Flips two FSR3 cvar defaults: UseNativeDX12 0 -> 1 and UseRHI 1 -> 0
+    // Required for working FSR3 inputs due to hardcoded RHI check
+    else if (CHECK_UE(yks))
+    {
+        // Patch 1: r.FidelityFX.FSR3.UseNativeDX12 default
+        // (`xor r8d, r8d; mov [rsp+20h], 4` -> `mov r8d, 1; and [rsp+20h], 0`)
+        std::string_view patternUseNativeDX12("45 33 C0 C7 44 24 20 04 00 00 00 48 8D 15 08 53 F5 04 FF 50 18");
+        auto patchAddrUseNativeDX12 = (void*) scanner::GetAddress(exeModule, patternUseNativeDX12, 0);
+
+        // Patch 2: r.FidelityFX.FSR3.UseRHI default (`mov r8d, 1` -> `mov r8d, 0`)
+        std::string_view patternUseRHI("41 B8 01 00 00 00 C7 44 24 20 04 00 00 00 48 8D 15 5D 4E F5 04 FF 50 18");
+        auto patchAddrUseRHI = (void*) scanner::GetAddress(exeModule, patternUseRHI, 2);
+
+        if (patchAddrUseNativeDX12 != nullptr && patchAddrUseRHI != nullptr)
+        {
+            std::vector<BYTE> patchUseNativeDX12 = { 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x83, 0x64, 0x24, 0x20, 0x00 };
+            patcher::PatchAddress(patchAddrUseNativeDX12, &patchUseNativeDX12);
+
+            std::vector<BYTE> patchUseRHI = { 0x00 };
+            patcher::PatchAddress(patchAddrUseRHI, &patchUseRHI);
+
+            _patchResult = true;
         }
     }
 
