@@ -5,7 +5,7 @@ An **ASI Plugin for OptiScaler** for exposing DLSS/DLSS-FG inputs without spoofi
 > * **For AMD and Intel users!**
 > * _Helps Intel Arc users a lot because newer versions of Unreal Engine have issues with spoofing, causing `D3D12 not supported` errors._
 > * **OptiPatcher helps avoid performance overhead or crashes/artifacts caused by Dxgi spoofing!**
-> * _All patches are made for the **latest game version** at the time of committing!_
+> * _All patches are made for the **latest game version** at the time of committing! Game updates may cause crashing if patterns get modified._
 
 <div align="center">
   <a href="https://discord.gg/wEyd9w4hG5"><img src="https://img.shields.io/badge/OptiScaler-blue?style=for-the-badge&logo=discord&logoColor=white&logoSize=auto&color=5865F2" alt="Discord invite"></a>
@@ -19,22 +19,30 @@ An **ASI Plugin for OptiScaler** for exposing DLSS/DLSS-FG inputs without spoofi
 * Check the [Game Support list](GameSupport.md)
 
 ## Installation
-_**Recommended to use OptiScaler 0.7.8 or above**_
-* Create a `plugins` folder where Opti is installed and put `OptiPatcher.asi` in this folder.  
+* Inside the `OptiScaler` folder (where Opti is installed), create a `plugins` subfolder  - `Game_folder\OptiScaler\plugins`
+* Put `OptiPatcher.asi` inside the `plugins` folder
 * Enable ASI loading from `OptiScaler.ini`
 
 ```ini
 LoadAsiPlugins=true
 ```
 
-<img width="1237" height="294" alt="pluginsmerged" src="https://github.com/user-attachments/assets/08206326-3ba8-4a8d-928f-b1c29dcd9f19" />
-<img width="744" height="181" alt="loadasiplugins" src="https://github.com/user-attachments/assets/79003cee-7238-4be0-b47e-55f16123e53c" />
 
-**Warning** We have double checked patch patterns, but crashes might occur.
+![OP folder](https://github.com/user-attachments/assets/69f1cf96-9f60-4122-a2ad-160c1bfbc965)
 
-## Example of properly applied patch
-* With OptiScaler **0.7.9 and newer**, when OptiPatcher applies properly, the game title will have an **(OP)** mention and **Spoof** will say **OFF**
+![OP config](https://github.com/user-attachments/assets/0edf4e4c-a4e9-49fa-a4e9-1a032f7f336e)
+
+
+## Example of a working OptiPatcher
+* In **OptiScaler v10**, when OptiPatcher applies properly, the Status section in the bottom left of the menu will have an **(OP) Yes** and **Spoof No** mention
+  * _ASI tab will also be shown with listed OptiPatcher.asi as loaded, and Status tab will have a green OptiPatcher dot_
+
+![OP Status](https://github.com/user-attachments/assets/836b7b48-7c5b-4959-bba4-2e5c11ae4d28)
+
+---
+
+* **For older OptiScaler versions** - 0.9 and before
+  * Create a `plugins` folder where Opti is installed and put `OptiPatcher.asi` inside it.
+  * With OptiScaler **0.7.9 and newer**, when OptiPatcher applies properly, Opti's overlay on the top bar (next to the game title) will have an **(OP)** mention and **Spoof** will say **OFF**
   * _Opti 0.7.8 won't have the OP part in the title, but Spoof will still be OFF_
-
-![OptiPatcher](https://github.com/user-attachments/assets/ecb581fe-3aa2-4e10-a21b-af9c973f1ba7)
 
