@@ -67,6 +67,7 @@ TEMPLATE FOR NEW ENTRIES
 | Eternal Strands | ✔️ | ✅ | _Steam exe_ |
 | EVERSPACE 2 | ✔️ | ✅ |  |
 | Evil West | ✔️ | N/A |  |
+| EXODUS Demo | ✔️ | ✅ | _For future use_ |
 | F1 Manager 2024 | ✔️ | N/A |  |
 | Far Far West | ✔️ | ✅ |  |
 | Fatekeeper | ✔️ | ✅ |  |
