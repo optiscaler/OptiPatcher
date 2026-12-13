@@ -1860,7 +1860,7 @@ static void CheckForPatch()
         }
     }
 
-    // Guns of Eschaton Demo
+    // Guns of Eschaton
     else if (CHECK_UE(gunsofeschaton))
     {
         std::string_view pattern("BA B8 16 00 00 84 C0 75");
@@ -2372,7 +2372,7 @@ static void CheckForPatch()
     // Unknown, Super Meat Boy 3D, Dead as Disco, Conan Exiles Enhanced, Deep Rock Galactic: Rogue Core, Grounded 2,
     // Fatekeeper, Gothic 1 Remake, The Sinking City 2, DragonSword : Awakening, The Mound: Omen of Cthulhu, 1666:
     // Amsterdam, Breathedge 2, Crimson Moon, RuneScape: Dragonwilds, Clive Barker's Hellraiser: Revival, Guns of
-    // Eschaton Demo
+    // Eschaton
     else if (CHECK_UE(keeper) || CHECK_UE(paganidol) || CHECK_UE(bloodlines2) || CHECK_UE(stygian) ||
              CHECK_UE(voyagesteam) || exeName == "acr.exe" || CHECK_UE(ghost) || CHECK_UE(styx3) || CHECK_UE(sevgame) ||
              CHECK_UE(highonlife2) || CHECK_UE(farfarwest) || CHECK_UE(brimstone) || CHECK_UE(imjch) ||
