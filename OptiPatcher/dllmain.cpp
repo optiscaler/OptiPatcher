@@ -88,8 +88,8 @@ static void CheckForPatch()
         }
     }
 
-    // 171, Ranch Simulator
-    else if (CHECK_UE(bgg) || CHECK_UE(ranch_simulator))
+    // 171
+    else if (CHECK_UE(bgg))
     {
         std::string_view pattern("49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 17);
@@ -1482,9 +1482,9 @@ static void CheckForPatch()
         }
     }
 
-    // High On Life 2 (+ WinGDK), Far Far West, ROUTINE, Samson, VOID/BREAKER
+    // High On Life 2 (+ WinGDK), Far Far West, ROUTINE, Samson, VOID/BREAKER, Ranch Simulator
     else if (CHECK_UE(highonlife2) || CHECK_UE(farfarwest) || CHECK_UE(routine) || CHECK_UE(cjsteam) ||
-             CHECK_UE(voidbreaker))
+             CHECK_UE(voidbreaker) || CHECK_UE(ranch_simulator))
     {
         std::string_view pattern("44 8B ? ? ? ? ? BA ? ? 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 12);
@@ -2386,7 +2386,7 @@ static void CheckForPatch()
     // Unknown, Super Meat Boy 3D, Dead as Disco, Conan Exiles Enhanced, Deep Rock Galactic: Rogue Core, Grounded 2,
     // Fatekeeper, Gothic 1 Remake, The Sinking City 2, DragonSword : Awakening, The Mound: Omen of Cthulhu, 1666:
     // Amsterdam, Breathedge 2, Crimson Moon, RuneScape: Dragonwilds, Clive Barker's Hellraiser: Revival, Guns of
-    // Eschaton, EXODUS Demo
+    // Eschaton, EXODUS Demo, Ranch Simulator
     else if (CHECK_UE(keeper) || CHECK_UE(paganidol) || CHECK_UE(bloodlines2) || CHECK_UE(stygian) ||
              CHECK_UE(voyagesteam) || exeName == "acr.exe" || CHECK_UE(ghost) || CHECK_UE(styx3) || CHECK_UE(sevgame) ||
              CHECK_UE(highonlife2) || CHECK_UE(farfarwest) || CHECK_UE(brimstone) || CHECK_UE(imjch) ||
@@ -2394,7 +2394,8 @@ static void CheckForPatch()
              CHECK_UE(conansandbox) || CHECK_UE(roguecore) || CHECK_UE(grounded2steam) || CHECK_UE(slasher) ||
              CHECK_UE(g1r) || exeName == "thesinkingcity2.exe" || CHECK_UE(dsclient) || CHECK_UE(themound) ||
              exeName == "1666amsterdam.exe" || CHECK_UE(breathedge2) || CHECK_UE(crimsonmoonngsteam) ||
-             CHECK_UE(rsdragonwilds) || CHECK_UE(hellraiser) || CHECK_UE(gunsofeschaton) || CHECK_UE(exodus))
+             CHECK_UE(rsdragonwilds) || CHECK_UE(hellraiser) || CHECK_UE(gunsofeschaton) || CHECK_UE(exodus) ||
+             CHECK_UE(ranch_simulator))
     {
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
         uintptr_t start = 0;

@@ -148,7 +148,7 @@ TEMPLATE FOR NEW ENTRIES
 | Postal 4: No Regerts | ✔️ | ✅ | _Game doesn't send a HUDless resource_ |
 | Project Borealis: Prologue | ✔️ | ✅ | _Requires retoggling DLSS on every game boot if not working_ |
 | Quarantine Zone: The Last Check | ✔️ | ✅ | _SL checks patched for future use_ |
-| Ranch Simulator | ✔️ | N/A |  |
+| Ranch Simulator | ✔️ | ✅ |  |
 | Ratchet & Clank: Rift Apart | ✔️ | ✅ | _DLSS is only vendor locked, DLSSG and Reflex are available already through Streamline spoofing_ |
 | Ready or Not | ✔️ | ✅ | _Steam exe_ |
 | REANIMAL | ✔️ | ✅ | _For future use_ |
