@@ -1919,6 +1919,15 @@ static void CheckForPatch()
     // Phantom Blade Zero
     else if (exeName == "pbz.exe")
     {
+        static constexpr std::string_view reflexPattern =
+            "E8 ? ? ? ? 84 C0 75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 "
+            "00 C6 05 ? ? ? ? 01 48 83 C4 28 C3 E8 ? ? ? ? 84 C0 0F 84 ? "
+            "? ? ? 48 89 7C 24 20 E8 ? ? ? ? 48 8B F8 48 8B 08 48 8B 51 50";
+
+        static constexpr std::string_view reflexPatternNew =
+            "E8 ? ? ? ? 84 C0 75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 "
+            "00 C6 05 ? ? ? ? 01 48 83 C4 28 C3 E8 ? ? ? ? 84 C0 0F 84 ? "
+            "? ? ? 48 89 7C 24 20 E8 ? ? ? ? 48 8B F8 48 8B 08 48 8B 51 58";
         static const std::string_view patterns[] = {
             // DLSS initialization
             "E8 ? ? ? ? 84 C0 75 ? 80 3D ? ? ? ? 05 72 ? 48 8D 15 "
@@ -1932,9 +1941,7 @@ static void CheckForPatch()
             "00 C6 05 ? ? ? ? 01 48 83 C4 28 C3 E8 ? ? ? ? 84 C0 0F 84 ? "
             "? ? ? 48 89 7C 24 20 E8 ? ? ? ? 48 8B F8 48 8B 08 48 8B 51 40",
             // Reflex support
-            "E8 ? ? ? ? 84 C0 75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 "
-            "00 C6 05 ? ? ? ? 01 48 83 C4 28 C3 E8 ? ? ? ? 84 C0 0F 84 ? "
-            "? ? ? 48 89 7C 24 20 E8 ? ? ? ? 48 8B F8 48 8B 08 48 8B 51 50",
+            reflexPattern,
             // FG startup eligibility
             "E8 ? ? ? ? 84 C0 74 ? 45 84 F6 74 ? 39 7D DF 75 ? 41 B7 01 EB ?",
             // FG startup classification
@@ -1952,7 +1959,16 @@ static void CheckForPatch()
         bool allPatched = true;
         for (const auto& pattern : patterns)
         {
-            auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
+            auto patchAddress =
+                (void*) scanner::GetAddress(exeModule, pattern, 5);
+
+            // Phantom Blade Zero: support updated Reflex vtable layout.
+            if (patchAddress == nullptr && pattern == reflexPattern)
+            {
+                patchAddress =
+                    (void*) scanner::GetAddress(exeModule, reflexPatternNew, 5);
+            }
+
             if (patchAddress != nullptr)
             {
                 patcher::PatchAddress(patchAddress, &patch);
