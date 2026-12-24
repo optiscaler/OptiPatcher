@@ -669,6 +669,21 @@ static void CheckForPatch()
         }
     }
 
+    // Yakuza Kiwami 2
+    else if (exeName == "yakuzakiwami2_r.exe")
+    {
+        std::string_view pattern("81 B8 B0 99 00 00 DE 10 00 00 0F 85 ? ? ? ? 48");
+
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 10);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress, &patch);
+            _patchResult = true;
+        }
+    }
+
     // The Alters
     else if (CHECK_UE(thealters))
     {
@@ -1959,14 +1974,12 @@ static void CheckForPatch()
         bool allPatched = true;
         for (const auto& pattern : patterns)
         {
-            auto patchAddress =
-                (void*) scanner::GetAddress(exeModule, pattern, 5);
+            auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
 
             // Phantom Blade Zero: support updated Reflex vtable layout.
             if (patchAddress == nullptr && pattern == reflexPattern)
             {
-                patchAddress =
-                    (void*) scanner::GetAddress(exeModule, reflexPatternNew, 5);
+                patchAddress = (void*) scanner::GetAddress(exeModule, reflexPatternNew, 5);
             }
 
             if (patchAddress != nullptr)

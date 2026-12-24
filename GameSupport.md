@@ -231,6 +231,7 @@ TEMPLATE FOR NEW ENTRIES
 | Witchfire | ✔️ | ✅ |  |
 | Windrose | ✔️ | ✅ |  |
 | WUCHANG: Fallen Feathers | ✔️ | ✅ |  |
+| Yakuza Kiwami 2 | ✔️ | ✅ |  |
 
 ---
 
