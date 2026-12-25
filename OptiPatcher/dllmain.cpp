@@ -12,12 +12,9 @@ extern "C" __declspec(dllexport) void InitializeASI() { return; }
 
 #define CHECK_UE(name) exeName == (#name "-win64-shipping.exe") || exeName == (#name "-wingdk-shipping.exe")
 
-static void CheckForPatch()
+// DLSS
+static void CheckForDLSSPatch(const std::string& exeName, HMODULE exeModule)
 {
-    auto exeName = Util::ExePath().filename().string();
-    auto exeNameLower = std::transform(exeName.begin(), exeName.end(), exeName.begin(), ::tolower);
-    auto exeModule = GetModuleHandle(nullptr);
-
     // Forgive Me Father 2, The Midnight Walk
     if (CHECK_UE(fmf2) || CHECK_UE(themidnightwalk))
     {
@@ -33,10 +30,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The Elder Scrolls IV: Oblivion Remastered
-    else if (CHECK_UE(oblivionremastered))
+    if (CHECK_UE(oblivionremastered))
     {
         // DLSS classic check
         std::string_view patternDLSSCheck1("84 C0 B8 04 00 00 00 74 03 49 8B C7 8B 34 30 4C 89 A4 24 78 02 00 00 4C "
@@ -71,10 +69,11 @@ static void CheckForPatch()
 
         _patchResult =
             patchAddressDLSSCheck1 != nullptr && patchAddressDLSSCheck2 != nullptr && patchAddressDLSSCheck3 != nullptr;
+        return;
     }
 
     // Automation
-    else if (CHECK_UE(automationgame))
+    if (CHECK_UE(automationgame))
     {
         std::string_view pattern("E8 ? ? ? ? 84 C0 75 ? 80 3D ? ? ? ? ? 72 ? 48 8D 05 ? ? ? ? 41 B9 ? ? ? ? 4C 8D 05 ? "
                                  "? ? ? 48 89 44 24 ? 33 D2 33 C9 E8 ? ? ? ? 48 8D 77");
@@ -86,10 +85,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // 171
-    else if (CHECK_UE(bgg))
+    if (CHECK_UE(bgg))
     {
         std::string_view pattern("49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 17);
@@ -100,10 +100,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Super Meat Boy 3D
-    else if (CHECK_UE(smb))
+    if (CHECK_UE(smb))
     {
         std::string_view pattern("42 8B 34 36 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -114,10 +115,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The Talos Principle 2
-    else if (CHECK_UE(talos2))
+    if (CHECK_UE(talos2))
     {
         std::string_view pattern("8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 8);
@@ -128,10 +130,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Bellwright, Deadzone Rogue, RuneScape: Dragonwilds
-    else if (CHECK_UE(bellwrightgame) || CHECK_UE(deadzonesteam) || CHECK_UE(rsdragonwilds))
+    if (CHECK_UE(bellwrightgame) || CHECK_UE(deadzonesteam) || CHECK_UE(rsdragonwilds))
     {
         std::string_view pattern("41 8B 34 36 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 11);
@@ -142,10 +145,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The Persistence
-    else if (CHECK_UE(persistence))
+    if (CHECK_UE(persistence))
     {
         std::string_view pattern("33 C9 3B ? ? ? ? ? 0F 95 C1 EB 02 33 C9 8B 1C 8B E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 23);
@@ -156,10 +160,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Lost Records: Bloom & Rage, F1 Manager 2024
-    else if (exeName == "bloom&rage.exe" || exeName == "f1manager24.exe")
+    if (exeName == "bloom&rage.exe" || exeName == "f1manager24.exe")
     {
         std::string_view pattern("49 8B C6 74 03 49 8B C5 46 8B 3C 38 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 17);
@@ -170,10 +175,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Black Myth: Wukong
-    else if (CHECK_UE(b1))
+    if (CHECK_UE(b1))
     {
         std::string_view pattern("84 C0 75 05 49 8B F4 EB 04 33 C0 8B F0 42 8B 34 36 89 75 90 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 25);
@@ -192,11 +198,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Banishers: Ghosts of New Eden
     // inline patch
-    else if (CHECK_UE(banishers))
+    if (CHECK_UE(banishers))
     {
         std::string_view pattern("C6 00 ? E9 ? ? ? ? 85 ? 7E ? 33 D2 44 8B ? 8D 4A");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, -11);
@@ -207,11 +214,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Ghostwire: Tokyo
     // inline patch, double test
-    else if (exeName == "gwt.exe")
+    if (exeName == "gwt.exe")
     {
         std::string_view pattern("E8 ? ? ? ? 84 C0 0F 84 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85 ? ? ? ? 85");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 13);
@@ -222,11 +230,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // METAL GEAR SOLID Δ: SNAKE EATER, ARK: Survival Ascended
     // inline patch
-    else if (CHECK_UE(mgsdelta) || exeName == "arkascended.exe")
+    if (CHECK_UE(mgsdelta) || exeName == "arkascended.exe")
     {
         std::string_view pattern("49 8B C5 74 03 49 8B C4 81 3D ? ? ? ? ? ? ? ? 44 8B 04 30");
 
@@ -238,11 +247,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // EVERSPACE 2
     // inline patch
-    else if (CHECK_UE(es2))
+    if (CHECK_UE(es2))
     {
         std::string_view pattern("48 8D ? ? ? ? ? E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85 ? ? ? ? 85");
 
@@ -254,12 +264,13 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // South of Midnight, Little Nightmares III, Hi-Fi RUSH, Lost Soul Aside, Lies of P, Atomic Heart
     // inline patch
-    else if (exeName == "southofmidnight.exe" || exeName == "littlenightmaresiii.exe" || exeName == "hi-fi-rush.exe" ||
-             CHECK_UE(projectlsasteam) || CHECK_UE(lop) || CHECK_UE(atomicheart))
+    if (exeName == "southofmidnight.exe" || exeName == "littlenightmaresiii.exe" || exeName == "hi-fi-rush.exe" ||
+        CHECK_UE(projectlsasteam) || CHECK_UE(lop) || CHECK_UE(atomicheart))
     {
         std::string_view pattern("48 85 C9 74 05 E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 74");
 
@@ -271,11 +282,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Project Borealis: Prologue
     // inline patch
-    else if (CHECK_UE(projectborealis))
+    if (CHECK_UE(projectborealis))
     {
         std::string_view pattern("B0 01 84 C0 75 05 BB 04 00 00 00 81 3D ? ? ? ? ? ? ? ? 41 8B 1C 1E 74");
 
@@ -287,11 +299,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Jusant
     // inline patch
-    else if (CHECK_UE(asc))
+    if (CHECK_UE(asc))
     {
         std::string_view pattern("49 8B C4 45 33 FF EB 06 45 33 FF 41 8B C7 81 3D ? ? ? ? ? ? ? ? 44 8B 04 30");
 
@@ -303,11 +316,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // FINAL FANTASY VII REBIRTH
     // inline patch
-    else if (exeName == "ff7rebirth_.exe")
+    if (exeName == "ff7rebirth_.exe")
     {
         std::string_view pattern(
             "48 2B E0 80 3D ? ? ? ? ? 0F 85 ? ? ? ? 48 83 3D ? ? ? ? ? 0F 84 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
@@ -320,11 +334,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // DLSS, Stellar Blade
     // inline patch
-    else if (CHECK_UE(sb))
+    if (CHECK_UE(sb))
     {
         // DLSS
         std::string_view patternDLSSCheck1("48 8B C8 81 3D ? ? ? ? ? ? ? ? 45");
@@ -347,11 +362,12 @@ static void CheckForPatch()
         }
 
         _patchResult = patchAddressDLSSCheck1 != nullptr && patchAddressDLSSCheck2 != nullptr;
+        return;
     }
 
     // Grand Theft Auto: The Trilogy – The Definitive Edition - III, Vice City and San Andreas
     // inline patch
-    else if (exeName == "sanandreas.exe" || exeName == "libertycity.exe" || exeName == "vicecity.exe")
+    if (exeName == "sanandreas.exe" || exeName == "libertycity.exe" || exeName == "vicecity.exe")
     {
         std::string_view pattern("45 33 E4 E9 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 74");
 
@@ -363,11 +379,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Suicide Squad: Kill the Justice League
     // inline patch
-    else if (exeName == "suicidesquad_ktjl.exe")
+    if (exeName == "suicidesquad_ktjl.exe")
     {
         std::string_view pattern("41 BE 24 00 00 00 84 C0 0F 84 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
 
@@ -379,11 +396,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Gotham Knights
     // inline patch
-    else if (exeName == "gothamknights.exe")
+    if (exeName == "gothamknights.exe")
     {
         // DLSS classic check
         std::string_view patternDLSSCheck1("48 85 C9 74 05 E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 74");
@@ -417,11 +435,12 @@ static void CheckForPatch()
 
         _patchResult =
             patchAddressDLSSCheck1 != nullptr && patchAddressDLSSCheck2 != nullptr && patchAddressDLSSCheck3 != nullptr;
+        return;
     }
 
     // Redfall
     // inline patch
-    else if (exeName == "redfall.exe")
+    if (exeName == "redfall.exe")
     {
         std::string_view pattern("49 8D 7D 48 E9 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
 
@@ -433,11 +452,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The Outer Worlds 2
     // inline patch
-    else if (CHECK_UE(theouterworlds2))
+    if (CHECK_UE(theouterworlds2))
     {
         std::string_view pattern("E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
 
@@ -464,12 +484,13 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // S.T.A.L.K.E.R. 2: Heart of Chornobyl
     // inline patch
     // Both DLSS and SL checks are xrefs to the general isNvidia CMP
-    else if (CHECK_UE(stalker2))
+    if (CHECK_UE(stalker2))
     {
         std::string_view pattern("E8 ? ? ? ? 84 C0 0F 84 ? ? ? ? 85 FF 7E");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 7);
@@ -480,11 +501,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // CODE VEIN II
     // inline patch
-    else if (CHECK_UE(codevein2))
+    if (CHECK_UE(codevein2))
     {
         std::string_view pattern("49 8B C4 81 3D ? ? ? ? ? ? ? ? 44 8B 04 30 74");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 3);
@@ -495,11 +517,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Directive 8020
     // inline patch
-    else if (CHECK_UE(directive8020))
+    if (CHECK_UE(directive8020))
     {
         std::string_view pattern("41 8B DC 81 3D ? ? ? ? ? ? ? ? 41 8B 1C 1E 74");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 3);
@@ -510,11 +533,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // LEGO Batman: Legacy of the Dark Knight
     // inline patch
-    else if (CHECK_UE(legobatmanlotdk))
+    if (CHECK_UE(legobatmanlotdk))
     {
         std::string_view pattern("E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 41 BC 7C 01 00 00 0F");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -540,11 +564,12 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // Halo: Campaign Evolved
     // inline patch
-    else if (exeName == "halocampaignevolved.exe")
+    if (exeName == "halocampaignevolved.exe")
     {
         std::string_view pattern("49 8B C5 81 3D ? ? ? ? ? ? ? ? 74");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 3);
@@ -555,11 +580,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The Blood of Dawnwalker (+ WinGDK)
     // inline patch
-    else if (exeName == "dawnwalker.exe" || CHECK_UE(dawnwalker))
+    if (exeName == "dawnwalker.exe" || CHECK_UE(dawnwalker))
     {
         std::string_view pattern("33 D2 E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 7);
@@ -570,11 +596,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // SILENT HILL: Townfall
     // inline patch
-    else if (CHECK_UE(townfall))
+    if (CHECK_UE(townfall))
     {
         struct PatchEntry
         {
@@ -610,11 +637,12 @@ static void CheckForPatch()
         }
 
         _patchResult = allPatched;
+        return;
     }
 
     // Gears of War: E-Day
     // inline patch
-    else if (exeName == "goweday-steam.exe")
+    if (exeName == "goweday-steam.exe")
     {
         std::string_view pattern("33 D2 E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 74");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 7);
@@ -625,11 +653,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Gears of War: E-Day (Xbox / Game Pass)
     // inline patch
-    else if (exeName == "goweday.exe")
+    if (exeName == "goweday.exe")
     {
         std::string_view pattern("33 D2 E8 ? ? ? ? 81 3D ? ? ? ? DE 10 00 00 41 BF ? ? ? ? 74");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 7);
@@ -640,11 +669,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Borderlands 4
     // inline patch
-    else if (exeName == "borderlands4.exe")
+    if (exeName == "borderlands4.exe")
     {
         std::string_view pattern("0F B6 C0 81 3D ? ? ? ? ? ? ? ? 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 3);
@@ -667,11 +697,13 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0xEB };
             patcher::PatchAddress(dlaaAddress, &patch);
         }
+        return;
     }
 
     // Yakuza Kiwami 2
-    else if (exeName == "yakuzakiwami2_r.exe")
+    if (exeName == "yakuzakiwami2_r.exe")
     {
+        // Above string "PFXDLSS_GetInterface3_5"
         std::string_view pattern("81 B8 B0 99 00 00 DE 10 00 00 0F 85 ? ? ? ? 48");
 
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 10);
@@ -682,10 +714,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The Alters
-    else if (CHECK_UE(thealters))
+    if (CHECK_UE(thealters))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C6 8B 34 30 E8 ? ? ? ? 84 C0 75");
 
@@ -712,10 +745,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // Ghostrunner
-    else if (CHECK_UE(ghostrunner))
+    if (CHECK_UE(ghostrunner))
     {
         std::string_view pattern("75 14 44 88 6F 30");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 0);
@@ -725,10 +759,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Amid Evil
-    else if (CHECK_UE(amidevil))
+    if (CHECK_UE(amidevil))
     {
         std::string_view pattern("48 85 DB 74 08 48 8B CB E8 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 18);
@@ -738,10 +773,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Pacific Drive
-    else if (CHECK_UE(pendriverpro))
+    if (CHECK_UE(pendriverpro))
     {
         std::string_view pattern("4C 89 75 18 48 85 C9 74 05 E8 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -751,6 +787,7 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Severed Steel (+ Demo), System Shock (2023), Trepang2, High On Life, Ghostrunner 2, Deadlink, Destroy All Humans!
@@ -760,15 +797,15 @@ static void CheckForPatch()
     // Nova, Way of the Hunter, Mortal Kombat 1, Ad Infinitum, Sherlock Holmes: The Awakened, Tony Hawk's Pro Skater 3 +
     // 4, Of Ash and Steel, Voidtrain, Alone in the Dark 2024, Like a Dragon: Ishin!, Icarus, Soulstice, Luna Abyss,
     // Aliens: Fireteam Elite 2
-    else if (CHECK_UE(thankyouverycool) || CHECK_UE(systemreshock) || CHECK_UE(cppfps) || CHECK_UE(oregon) ||
-             CHECK_UE(ghostrunner2) || CHECK_UE(deadlink) || CHECK_UE(dh) || CHECK_UE(supralandsiu) || CHECK_UE(fsd) ||
-             CHECK_UE(witchfire) || CHECK_UE(achilles) || CHECK_UE(frozenheim) || CHECK_UE(loopmancer) ||
-             CHECK_UE(blacktail) || CHECK_UE(tom) || CHECK_UE(man) || CHECK_UE(indika) || CHECK_UE(moria) ||
-             CHECK_UE(vladik_brutal) || CHECK_UE(hellpie) || CHECK_UE(deliverusmars) || CHECK_UE(postal4) ||
-             CHECK_UE(sprawl) || CHECK_UE(greylock) || CHECK_UE(wayofthehunter) || exeName == "mk12.exe" ||
-             CHECK_UE(adinfinitum) || exeName == "shta.exe" || exeName == "thps34.exe" || CHECK_UE(ofashandsteelgame) ||
-             CHECK_UE(voidtrain) || CHECK_UE(aloneinthedark) || CHECK_UE(likeadragonishin) || CHECK_UE(icarus) ||
-             exeName == "soulstice.exe" || CHECK_UE(lunaabyss) || CHECK_UE(afe2))
+    if (CHECK_UE(thankyouverycool) || CHECK_UE(systemreshock) || CHECK_UE(cppfps) || CHECK_UE(oregon) ||
+        CHECK_UE(ghostrunner2) || CHECK_UE(deadlink) || CHECK_UE(dh) || CHECK_UE(supralandsiu) || CHECK_UE(fsd) ||
+        CHECK_UE(witchfire) || CHECK_UE(achilles) || CHECK_UE(frozenheim) || CHECK_UE(loopmancer) ||
+        CHECK_UE(blacktail) || CHECK_UE(tom) || CHECK_UE(man) || CHECK_UE(indika) || CHECK_UE(moria) ||
+        CHECK_UE(vladik_brutal) || CHECK_UE(hellpie) || CHECK_UE(deliverusmars) || CHECK_UE(postal4) ||
+        CHECK_UE(sprawl) || CHECK_UE(greylock) || CHECK_UE(wayofthehunter) || exeName == "mk12.exe" ||
+        CHECK_UE(adinfinitum) || exeName == "shta.exe" || exeName == "thps34.exe" || CHECK_UE(ofashandsteelgame) ||
+        CHECK_UE(voidtrain) || CHECK_UE(aloneinthedark) || CHECK_UE(likeadragonishin) || CHECK_UE(icarus) ||
+        exeName == "soulstice.exe" || CHECK_UE(lunaabyss) || CHECK_UE(afe2))
     {
         std::string_view pattern("48 89 45 ? 48 85 C9 74 05 E8 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -778,10 +815,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Hogwarts Legacy
-    else if (exeName == "hogwartslegacy.exe")
+    if (exeName == "hogwartslegacy.exe")
     {
         std::string_view pattern("45 8B 3C 8F E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -806,10 +844,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // METAL EDEN (+ Demo)
-    else if (CHECK_UE(metaleden))
+    if (CHECK_UE(metaleden))
     {
         std::string_view pattern("84 C0 49 8B C6 74 03 49 8B C4 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 18);
@@ -819,10 +858,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // RoboCop: Rogue City
-    else if (CHECK_UE(robocop))
+    if (CHECK_UE(robocop))
     {
         // DLSS classic check
         std::string_view patternDLSSCheck("74 03 49 8B C5 46 8B 3C 38 E8 ? ? ? ? 84 C0 75");
@@ -855,6 +895,7 @@ static void CheckForPatch()
         }
 
         _patchResult = patchAddressDLSSCheck != nullptr && patchAddressOptions != nullptr;
+        return;
     }
 
     // NINJA GAIDEN 2 Black, Hell is Us (+ Demo), Brothers: A Tale of Two Sons Remake,Otherskin, The Sinking City
@@ -864,14 +905,14 @@ static void CheckForPatch()
     // Gods, Tormented Souls 2, Assetto Corsa Rally, SpongeBob SquarePants: Titans of the Tide, Echoes of the End:
     // Enhanced Edition, Supraworld, Solasta II, Carmageddon: Rogue Shift, Half Sword, I Am Jesus Christ, Star Trek:
     // Voyager - Across the Unknown, Grounded 2
-    else if (CHECK_UE(ninjagaiden2black) || CHECK_UE(hellisus) || CHECK_UE(brothers) || CHECK_UE(otherskin) ||
-             CHECK_UE(thesinkingcityremastered) || CHECK_UE(chernobylite2) || CHECK_UE(commandos) ||
-             CHECK_UE(mindseye) || CHECK_UE(frostpunk2) || CHECK_UE(china_builder_06) || CHECK_UE(midnight) ||
-             CHECK_UE(manorlords) || CHECK_UE(detnoir) || CHECK_UE(sycamore) || CHECK_UE(sotn2) ||
-             CHECK_UE(tokyoxtremeracer) || CHECK_UE(industria_2) || exeName == "reanimal.exe" || CHECK_UE(keeper) ||
-             CHECK_UE(paganidol) || CHECK_UE(stygian) || CHECK_UE(tormentedsouls2) || exeName == "acr.exe" ||
-             CHECK_UE(ghost) || CHECK_UE(thedarken) || CHECK_UE(supraworld) || CHECK_UE(brimstone) || CHECK_UE(carma) ||
-             CHECK_UE(halfswordue5) || CHECK_UE(imjch) || CHECK_UE(stvoyagersteam) || CHECK_UE(grounded2steam))
+    if (CHECK_UE(ninjagaiden2black) || CHECK_UE(hellisus) || CHECK_UE(brothers) || CHECK_UE(otherskin) ||
+        CHECK_UE(thesinkingcityremastered) || CHECK_UE(chernobylite2) || CHECK_UE(commandos) || CHECK_UE(mindseye) ||
+        CHECK_UE(frostpunk2) || CHECK_UE(china_builder_06) || CHECK_UE(midnight) || CHECK_UE(manorlords) ||
+        CHECK_UE(detnoir) || CHECK_UE(sycamore) || CHECK_UE(sotn2) || CHECK_UE(tokyoxtremeracer) ||
+        CHECK_UE(industria_2) || exeName == "reanimal.exe" || CHECK_UE(keeper) || CHECK_UE(paganidol) ||
+        CHECK_UE(stygian) || CHECK_UE(tormentedsouls2) || exeName == "acr.exe" || CHECK_UE(ghost) ||
+        CHECK_UE(thedarken) || CHECK_UE(supraworld) || CHECK_UE(brimstone) || CHECK_UE(carma) ||
+        CHECK_UE(halfswordue5) || CHECK_UE(imjch) || CHECK_UE(stvoyagersteam) || CHECK_UE(grounded2steam))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -881,10 +922,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // RoboCop: Unfinished Business
-    else if (CHECK_UE(robocopunfinishedbusiness))
+    if (CHECK_UE(robocopunfinishedbusiness))
     {
         // Usual DLSS pattern
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
@@ -907,10 +949,11 @@ static void CheckForPatch()
         }
 
         _patchResult = patchAddress != nullptr && patchAddress2 != nullptr;
+        return;
     }
 
     // The Talos Principle: Reawakened
-    else if (CHECK_UE(talos1))
+    if (CHECK_UE(talos1))
     {
         std::string_view pattern("84 C0 49 8B C6 74 03 49 8B C4 8B 34 06 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 18);
@@ -921,10 +964,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Mafia: The Old Country
-    else if (exeName == "mafiatheoldcountry.exe")
+    if (exeName == "mafiatheoldcountry.exe")
     {
         std::string_view pattern("E8 ? ? ? ? 34 01 0F B6 C0 8B 3C 87 E8 ? ? ? ? 84 C0 0F 84");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 18);
@@ -935,10 +979,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // REMNANT II, Cronos: The New Dawn
-    else if (CHECK_UE(remnant2) || CHECK_UE(cronos))
+    if (CHECK_UE(remnant2) || CHECK_UE(cronos))
     {
         std::string_view pattern("74 03 49 8B C4 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 14);
@@ -949,10 +994,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The First Berserker: Khazan, Flintlock: The Siege of Dawn
-    else if (CHECK_UE(bbq) || CHECK_UE(saltpeter))
+    if (CHECK_UE(bbq) || CHECK_UE(saltpeter))
     {
         std::string_view pattern("0F 84 ? ? ? ? E8 ? ? ? ? E9 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 21);
@@ -963,10 +1009,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Sifu, Chernobylite Enhanced Edition, STAR WARS Jedi: Survivor
-    else if (CHECK_UE(sifu) || CHECK_UE(chernobylgame) || exeName == "jedisurvivor.exe")
+    if (CHECK_UE(sifu) || CHECK_UE(chernobylgame) || exeName == "jedisurvivor.exe")
     {
         std::string_view pattern("74 05 E8 ? ? ? ? 45 33 F6 E9 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 20);
@@ -977,10 +1024,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Evil West
-    else if (CHECK_UE(highmoon))
+    if (CHECK_UE(highmoon))
     {
         std::string_view pattern("74 05 E8 ? ? ? ? 4C 8D ? ? ? ? ? EB 52 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 21);
@@ -991,10 +1039,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // SILENT HILL 2 Remake
-    else if (CHECK_UE(shproto))
+    if (CHECK_UE(shproto))
     {
         std::string_view pattern("84 C0 49 8B C6 74 03 49 8B C4 46 8B 3C 38 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -1005,11 +1054,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Lords of the Fallen 2023, TEKKEN 8, Layers of Fear (2023), The Thaumaturge, Palworld, The Casting of Frank Stone
-    else if (CHECK_UE(lotf2) || CHECK_UE(polaris) || CHECK_UE(layersoffear) || CHECK_UE(thethaumaturge) ||
-             CHECK_UE(palworld) || CHECK_UE(castingfrankstone))
+    if (CHECK_UE(lotf2) || CHECK_UE(polaris) || CHECK_UE(layersoffear) || CHECK_UE(thethaumaturge) ||
+        CHECK_UE(palworld) || CHECK_UE(castingfrankstone))
     {
         std::string_view pattern("84 C0 49 8B C6 74 03 49 8B C5 46 8B 3C 38 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -1020,10 +1070,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // WUCHANG: Fallen Feathers
-    else if (CHECK_UE(project_plague) || exeName == "project_plague-deck-shipping.exe")
+    if (CHECK_UE(project_plague) || exeName == "project_plague-deck-shipping.exe")
     {
         std::string_view pattern(
             "75 0C E8 ? ? ? ? 84 C0 49 8B C7 74 03 49 8B C6 8B 34 30 89 75 80 E8 ? ? ? ? 84 C0 75");
@@ -1051,10 +1102,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // Avowed
-    else if (CHECK_UE(avowed))
+    if (CHECK_UE(avowed))
     {
         std::string_view pattern("4C 89 AC 24 40 02 00 00 4C 89 B4 24 38 02 00 00 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 21);
@@ -1089,10 +1141,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr && patchAddress3 != nullptr;
         }
+        return;
     }
 
     // Land of the Vikings
-    else if (CHECK_UE(vikingoyunu))
+    if (CHECK_UE(vikingoyunu))
     {
         std::string_view pattern("4C 8D ? ? ? ? ? E9 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 17);
@@ -1103,10 +1156,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Daemon X Machina: Titanic Scion
-    else if (CHECK_UE(game))
+    if (CHECK_UE(game))
     {
         std::string_view pattern("4C 89 B4 24 38 02 00 00 E8 ? ? ? ? 84 C0 75 09 C6 47 40");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 13);
@@ -1117,10 +1171,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Vampire: The Masquerade - Bloodlines 2
-    else if (CHECK_UE(bloodlines2))
+    if (CHECK_UE(bloodlines2))
     {
         std::string_view pattern("BA 90 12 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1146,10 +1201,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // MechWarrior 5: Mercenaries
-    else if (CHECK_UE(mechwarrior))
+    if (CHECK_UE(mechwarrior))
     {
         std::string_view pattern("4C 8B 6C 24 30 EB 4E E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 12);
@@ -1160,10 +1216,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Quarantine Zone: The Last Check
-    else if (CHECK_UE(qzsim))
+    if (CHECK_UE(qzsim))
     {
         std::string_view pattern("45 33 FF 41 8B F7 41 8B 34 36 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 15);
@@ -1189,10 +1246,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // Assetto Corsa Competizione, Bright Memory Infinite
-    else if (CHECK_UE(ac2) || CHECK_UE(brightmemoryinfinite))
+    if (CHECK_UE(ac2) || CHECK_UE(brightmemoryinfinite))
     {
         std::string_view pattern("C6 47 30 01 E9 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 14);
@@ -1203,12 +1261,13 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Tempest Rising, Senua’s Saga: Hellblade II, Until Dawn, Revenge of the Savage Planet, Still Wakes the Deep,
     // Eternal Strands
-    else if (CHECK_UE(tempest) || CHECK_UE(hellblade2) || CHECK_UE(bates) || CHECK_UE(towers) ||
-             exeName == "stillwakesthedeep.exe" || CHECK_UE(eternalstrandssteam))
+    if (CHECK_UE(tempest) || CHECK_UE(hellblade2) || CHECK_UE(bates) || CHECK_UE(towers) ||
+        exeName == "stillwakesthedeep.exe" || CHECK_UE(eternalstrandssteam))
     {
         std::string_view pattern(
             "49 8B C7 8B 34 30 4C 89 A4 24 78 02 00 00 4C 89 B4 24 38 02 00 00 E8 ? ? ? ? 84 C0 75");
@@ -1220,10 +1279,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // SILENT HILL f
-    else if (CHECK_UE(shf))
+    if (CHECK_UE(shf))
     {
         std::string_view pattern("84 C0 49 8B C6 74 03 49 8B C5 8B 3C 38 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 18);
@@ -1234,10 +1294,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Riven (2024), Myst (2021)
-    else if (CHECK_UE(riven) || CHECK_UE(myst))
+    if (CHECK_UE(riven) || CHECK_UE(myst))
     {
         // DLSS classic check
         std::string_view patternDLSSCheck1("84 C0 49 8B C6 74 03 49 8B C4 8B 34 30 E8 ? ? ? ? 84 C0 75");
@@ -1260,10 +1321,11 @@ static void CheckForPatch()
         }
 
         _patchResult = patchAddressDLSSCheck1 != nullptr && patchAddressDLSSCheck2 != nullptr;
+        return;
     }
 
     // Chorus, Shadow Warrior 3: Definitive Edition
-    else if (CHECK_UE(chorus) || exeName == "sw3.exe")
+    if (CHECK_UE(chorus) || exeName == "sw3.exe")
     {
         std::string_view pattern("74 05 E8 ? ? ? ? 0F B6 47 30 E9 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 21);
@@ -1274,10 +1336,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Supraland, Necromunda: Hired Gun, The Ascent
-    else if (CHECK_UE(supraland) || CHECK_UE(necromunda) || CHECK_UE(theascent))
+    if (CHECK_UE(supraland) || CHECK_UE(necromunda) || CHECK_UE(theascent))
     {
         std::string_view pattern("45 33 ED E9 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 13);
@@ -1288,10 +1351,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Immortals of Aveum
-    else if (CHECK_UE(immortalsofaveum))
+    if (CHECK_UE(immortalsofaveum))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C6 8B 34 30 89 75 80 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 21);
@@ -1302,10 +1366,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Deliver Us The Moon
-    else if (CHECK_UE(moonman))
+    if (CHECK_UE(moonman))
     {
         std::string_view pattern("74 05 E8 ? ? ? ? 45 33 ED E9 ? ? ? ? E8 ? ? ? ? 84 C0 75 09");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 20);
@@ -1316,11 +1381,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // RV There Yet?, Windrose, Subnautica 2, Conan Exiles Enhanced, Deep Rock Galactic: Rogue Core
-    else if (CHECK_UE(ride) || CHECK_UE(windrose) || CHECK_UE(subnautica2) || CHECK_UE(conansandbox) ||
-             CHECK_UE(roguecore))
+    if (CHECK_UE(ride) || CHECK_UE(windrose) || CHECK_UE(subnautica2) || CHECK_UE(conansandbox) || CHECK_UE(roguecore))
     {
         std::string_view pattern("84 C0 75 05 49 8B F7 EB 02 33 F6 41 8B 34 36 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 20);
@@ -1338,10 +1403,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Kena: Bridge of Spirits
-    else if (CHECK_UE(kena))
+    if (CHECK_UE(kena))
     {
         std::string_view pattern("48 8B 4D 40 48 85 C9 74 06 E8 ? ? ? ? 90 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 20);
@@ -1352,10 +1418,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Clair Obscur: Expedition 33 (+ GOG)
-    else if (CHECK_UE(sandfall) || CHECK_UE(sandfallgog))
+    if (CHECK_UE(sandfall) || CHECK_UE(sandfallgog))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 18);
@@ -1381,10 +1448,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // The Last Caretaker
-    else if (CHECK_UE(voyagesteam))
+    if (CHECK_UE(voyagesteam))
     {
         std::string_view pattern("E8 ? ? ? ? 44 8B ? ? ? ? ? BA 24 19 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 17);
@@ -1410,10 +1478,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // Fatekeeper
-    else if (CHECK_UE(slasher))
+    if (CHECK_UE(slasher))
     {
         std::string_view pattern("E8 ? ? ? ? 44 8B ? ? ? ? ? BA E0 12 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 17);
@@ -1424,10 +1493,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Styx: Blades of Greed (+ Demo)
-    else if (CHECK_UE(styx3))
+    if (CHECK_UE(styx3))
     {
         std::string_view pattern("33 F6 42 8B 34 3E E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 11);
@@ -1438,10 +1508,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Ready or Not
-    else if (exeName == "readyornotsteam-win64-shipping.exe" || exeName == "readyornot-wingdk-shipping.exe")
+    if (exeName == "readyornotsteam-win64-shipping.exe" || exeName == "readyornot-wingdk-shipping.exe")
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -1467,10 +1538,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // ROMEO IS A DEAD MAN
-    else if (CHECK_UE(sevgame))
+    if (CHECK_UE(sevgame))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -1495,11 +1567,12 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // High On Life 2 (+ WinGDK), Far Far West, ROUTINE, Samson, VOID/BREAKER, Ranch Simulator
-    else if (CHECK_UE(highonlife2) || CHECK_UE(farfarwest) || CHECK_UE(routine) || CHECK_UE(cjsteam) ||
-             CHECK_UE(voidbreaker) || CHECK_UE(ranch_simulator))
+    if (CHECK_UE(highonlife2) || CHECK_UE(farfarwest) || CHECK_UE(routine) || CHECK_UE(cjsteam) ||
+        CHECK_UE(voidbreaker) || CHECK_UE(ranch_simulator))
     {
         std::string_view pattern("44 8B ? ? ? ? ? BA ? ? 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 12);
@@ -1510,10 +1583,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Dead as Disco
-    else if (CHECK_UE(pagodasteam))
+    if (CHECK_UE(pagodasteam))
     {
         std::string_view pattern("49 8B F4 41 8B 34 36 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 12);
@@ -1524,10 +1598,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // InZOI
-    else if (CHECK_UE(inzoi))
+    if (CHECK_UE(inzoi))
     {
         // To prevent it disabling features on other vendors, mainly needed for Streamline/DLSS to work
         std::string_view pattern("48 81 EC 98 00 00 00 80 3D ? ? ? ? 00 0F 85");
@@ -1575,10 +1650,11 @@ static void CheckForPatch()
                 _patchResult = true;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // Crisol: Theater of Idols (+Demo)
-    else if (CHECK_UE(crtoiprototype))
+    if (CHECK_UE(crtoiprototype))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -1603,10 +1679,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // Gothic 1 Remake
-    else if (CHECK_UE(g1r))
+    if (CHECK_UE(g1r))
     {
         std::string_view pattern("44 8B ? ? ? ? ? BA 44 13 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 12);
@@ -1632,10 +1709,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // Five Nights at Freddy's: Security Breach
-    else if (CHECK_UE(fnaf9))
+    if (CHECK_UE(fnaf9))
     {
         std::string_view pattern("48 89 45 F8 48 85 C9 74 05 E8 ? ? ? ? E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -1646,10 +1724,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // DragonSword : Awakening
-    else if (CHECK_UE(dsclient))
+    if (CHECK_UE(dsclient))
     {
         std::string_view pattern("4C 89 B4 24 28 02 00 00 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 13);
@@ -1660,10 +1739,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Enotria: The Last Song
-    else if (CHECK_UE(enotria))
+    if (CHECK_UE(enotria))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
@@ -1688,10 +1768,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // The Mound: Omen of Cthulhu
-    else if (CHECK_UE(themound))
+    if (CHECK_UE(themound))
     {
         // Regular DLSS check
         std::string_view pattern("BA 74 19 00 00 84 C0 75");
@@ -1714,10 +1795,11 @@ static void CheckForPatch()
         }
 
         _patchResult = patchAddress != nullptr && patchAddress2 != nullptr;
+        return;
     }
 
     // Beast of Reincarnation
-    else if (CHECK_UE(beastofreincarnation))
+    if (CHECK_UE(beastofreincarnation))
     {
         std::string_view pattern("46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -1743,10 +1825,11 @@ static void CheckForPatch()
 
             _patchResult = patchAddress2 != nullptr;
         }
+        return;
     }
 
     // The Sinking City 2
-    else if (exeName == "thesinkingcity2.exe")
+    if (exeName == "thesinkingcity2.exe")
     {
         std::string_view pattern("? E4 1A 00 00 84 C0 75 09");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1757,10 +1840,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Mortal Shell II
-    else if (CHECK_UE(mortalshell2))
+    if (CHECK_UE(mortalshell2))
     {
         std::string_view pattern("BA 50 16 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1771,11 +1855,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // A Plague Tale: Requiem
     // Streamline check patch (DLSS, DLSSG, Reflex)
-    else if (exeName == "aplaguetalerequiem_x64.exe")
+    if (exeName == "aplaguetalerequiem_x64.exe")
     {
         std::string_view pattern("80 3D ? ? ? ? ? 0F 84 ? ? ? ? 45 33 C0 48 8D 15");
         uintptr_t start = 0;
@@ -1787,11 +1872,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Resonance: A Plague Tale Legacy
     // Streamline check patch (DLSS, DLSSG, Reflex)
-    else if (exeName == "resonance.exe")
+    if (exeName == "resonance.exe")
     {
         std::string_view pattern("80 3D ? ? ? ? ? 0F 84 ? ? ? ? 45 33 C0 48 8D 15");
         uintptr_t start = 0;
@@ -1803,10 +1889,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // 1666: Amsterdam
-    else if (exeName == "1666amsterdam.exe")
+    if (exeName == "1666amsterdam.exe")
     {
         std::string_view pattern("BA 98 16 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1817,10 +1904,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Breathedge2
-    else if (CHECK_UE(breathedge2))
+    if (CHECK_UE(breathedge2))
     {
         std::string_view pattern("BA B4 13 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1831,10 +1919,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Crimson Moon
-    else if (CHECK_UE(crimsonmoonngsteam))
+    if (CHECK_UE(crimsonmoonngsteam))
     {
         std::string_view pattern("BA 50 16 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1845,10 +1934,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Titan Quest II
-    else if (CHECK_UE(tq2))
+    if (CHECK_UE(tq2))
     {
         std::string_view pattern("41 8B 34 36 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -1859,10 +1949,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Clive Barker's Hellraiser: Revival
-    else if (CHECK_UE(hellraiser))
+    if (CHECK_UE(hellraiser))
     {
         std::string_view pattern("BA 38 13 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1873,10 +1964,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Guns of Eschaton
-    else if (CHECK_UE(gunsofeschaton))
+    if (CHECK_UE(gunsofeschaton))
     {
         std::string_view pattern("BA B8 16 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1887,10 +1979,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Valor Mortis
-    else if (CHECK_UE(valormortis))
+    if (CHECK_UE(valormortis))
     {
         std::string_view pattern("BA BC 19 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1901,10 +1994,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Rivage
-    else if (CHECK_UE(rivage))
+    if (CHECK_UE(rivage))
     {
         std::string_view pattern("BA B4 13 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1915,10 +2009,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // EXODUS Demo
-    else if (CHECK_UE(exodus))
+    if (CHECK_UE(exodus))
     {
         std::string_view pattern("BA C4 11 00 00 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
@@ -1929,10 +2024,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Phantom Blade Zero
-    else if (exeName == "pbz.exe")
+    if (exeName == "pbz.exe")
     {
         static constexpr std::string_view reflexPattern =
             "E8 ? ? ? ? 84 C0 75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 "
@@ -2002,10 +2098,11 @@ static void CheckForPatch()
         }
 
         _patchResult = allPatched && patchAddress != nullptr;
+        return;
     }
 
     // FINAL FANTASY XIV Online
-    else if (exeName == "ffxiv_dx11.exe")
+    if (exeName == "ffxiv_dx11.exe")
     {
         // cmp 0x10DE ; jnz <non-NVIDIA path>
         // Matches the two vendor gates
@@ -2031,12 +2128,13 @@ static void CheckForPatch()
         }
 
         _patchResult = (patched == 2);
+        return;
     }
 
     // Marvel's Spider-Man 2 (Nixxes)
     // NxUpscaler only asks Streamline for DLSS ("SL DLSS support") when GetGpuVendor() == 3 (NVIDIA).
     // DLSS-G and Reflex are not vendor gated, they only depend on the Streamline feature checks.
-    else if (exeName == "spider-man2.exe")
+    if (exeName == "spider-man2.exe")
     {
         // call [rdx+A8h] (GetGpuVendor); cmp eax, 3; jne ...; lea rcx, [r15+C0h]
         std::string_view pattern("FF 92 A8 00 00 00 83 F8 03 0F 85 ? ? ? ? 49 8D 8F C0 00 00 00");
@@ -2049,11 +2147,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // The Last of Us Part II Remastered (Nixxes)
     // DLSS check is vendor locked, but DLSSG and Reflex already work with Streamline spoofing
-    else if (exeName == "tlou-ii.exe" || exeName == "tlou-ii-l.exe")
+    if (exeName == "tlou-ii.exe" || exeName == "tlou-ii-l.exe")
     {
         std::string_view pattern("FF 92 A8 00 00 00 45 33 E4 83 F8 03");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -2064,11 +2163,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Horizon Forbidden West Complete Edition (Nixxes)
     // DLSS check is vendor locked, but DLSSG and Reflex already work with Streamline spoofing
-    else if (exeName == "horizonforbiddenwest.exe")
+    if (exeName == "horizonforbiddenwest.exe")
     {
         std::string_view pattern("FF 90 98 00 00 00 83 F8 03 0F 85 ? ? ? ? 4C 89 BC 24 C0 01 00 00");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 6);
@@ -2079,11 +2179,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Ghost of Tsushima DIRECTOR'S CUT (Nixxes)
     // DLSS check is vendor locked, but DLSSG and Reflex already work with Streamline spoofing
-    else if (exeName == "ghostoftsushima.exe")
+    if (exeName == "ghostoftsushima.exe")
     {
         std::string_view pattern("FF 92 A0 00 00 00 45 33 F6 83 F8 03");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -2094,11 +2195,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Ratchet & Clank: Rift Apart (Nixxes)
     // DLSS check is vendor locked, but DLSSG and Reflex already work with Streamline spoofing
-    else if (exeName == "riftapart.exe")
+    if (exeName == "riftapart.exe")
     {
         std::string_view pattern("FF 92 98 00 00 00 45 33 E4 83 F8 03");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -2109,11 +2211,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Horizon Zero Dawn Remastered (Nixxes)
     // DLSS check is vendor locked, but DLSSG and Reflex already work with Streamline spoofing
-    else if (exeName == "horizonzerodawnremastered.exe")
+    if (exeName == "horizonzerodawnremastered.exe")
     {
         std::string_view pattern("FF 90 A0 00 00 00 45 33 F6 83 F8 03");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -2124,11 +2227,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Marvel’s Spider-Man Remastered, Marvel's Spider-Man: Miles Morales (Nixxes)
     // DLSS check is vendor locked, but DLSSG and Reflex already work with Streamline spoofing
-    else if (exeName == "spider-man.exe" || exeName == "milesmorales.exe")
+    if (exeName == "spider-man.exe" || exeName == "milesmorales.exe")
     {
         std::string_view pattern("FF 92 98 00 00 00 45 33 E4 83 F8 03");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -2139,11 +2243,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // DEATH STRANDING 2: ON THE BEACH (Nixxes)
     // DLSS check is vendor locked, but DLSSG and Reflex already work with Streamline spoofing
-    else if (exeName == "ds2.exe")
+    if (exeName == "ds2.exe")
     {
         std::string_view pattern("FF 90 A8 00 00 00 45 33 F6 83 F8 03");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -2154,11 +2259,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Enshrouded
     // cmp 10DE right above "[graphics] Skipping DLSS on non-Nvidia GPU"
-    else if (exeName == "enshrouded.exe")
+    if (exeName == "enshrouded.exe")
     {
         std::string_view pattern("? ? ? ? ? DE 10 00 00 74 ? 0F");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
@@ -2169,11 +2275,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // DOOM Eternal
     // just nops a line for main game exe
-    else if (exeName == "doometernalx64vk.exe")
+    if (exeName == "doometernalx64vk.exe")
     {
         std::string_view pattern("80 3D ? ? ? ? ? 66 C7 05 "
                                  "? ? ? ? ? ? 48 C7 05 ? "
@@ -2189,11 +2296,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // DOOM Eternal - Sandbox
     // nops a line for sandbox exe
-    else if (exeName == "doomsandbox64vk.exe")
+    if (exeName == "doomsandbox64vk.exe")
     {
         std::string_view pattern("48 C7 05 ? ? ? ? ? ? ? "
                                  "? 0F 84 ? ? ? ? 80 3D ? "
@@ -2207,11 +2315,12 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // DOOM: The Dark Ages
     // Bypasses the Streamline vendor != NVIDIA gate and the two UI upscaler dropdown vendor checks
-    else if (exeName == "doomthedarkages.exe")
+    if (exeName == "doomthedarkages.exe")
     {
         // Gate 1: Streamline init vendor check (`cmp [rip+vendorEnum], 1; je +rel8` -> `jmp +rel8`)
         std::string_view patternStreamlineGate(
@@ -2239,11 +2348,12 @@ static void CheckForPatch()
 
             _patchResult = true;
         }
+        return;
     }
 
     // Lego Builder's Journey
     // Patching Nvidia name to enable DLSS on Turkish locale
-    else if (exeName == "builder's journey.exe")
+    if (exeName == "builder's journey.exe")
     {
         auto unityPlayerModule = GetModuleHandleA("UnityPlayer.dll");
         if (unityPlayerModule != nullptr)
@@ -2260,12 +2370,13 @@ static void CheckForPatch()
                 _patchResult = false;
             }
         }
+        return;
     }
 
     // Slitterhead
     // Flips two FSR3 cvar defaults: UseNativeDX12 0 -> 1 and UseRHI 1 -> 0
     // Required for working FSR3 inputs due to hardcoded RHI check
-    else if (CHECK_UE(yks))
+    if (CHECK_UE(yks))
     {
         // Patch 1: r.FidelityFX.FSR3.UseNativeDX12 default
         // (`xor r8d, r8d; mov [rsp+20h], 4` -> `mov r8d, 1; and [rsp+20h], 0`)
@@ -2286,10 +2397,11 @@ static void CheckForPatch()
 
             _patchResult = true;
         }
+        return;
     }
 
     // Final Fantasy XVI
-    else if (exeName == "ffxvi.exe")
+    if (exeName == "ffxvi.exe")
     {
         bool patched = false;
 
@@ -2357,10 +2469,11 @@ static void CheckForPatch()
         }
 
         _patchResult = patched;
+        return;
     }
 
     // Jurassic World Evolution 2
-    else if (exeName == "jwe2.exe")
+    if (exeName == "jwe2.exe")
     {
         std::string_view pattern("E8 ? ? ? ? 81 BC 24 60 04 00 00 DE 10 00 00");
         auto patchAddress = (void*) scanner::GetAddressFromWholeModule(exeModule, pattern, 16);
@@ -2370,10 +2483,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Jurassic World Evolution 3
-    else if (exeName == "jwe3.exe")
+    if (exeName == "jwe3.exe")
     {
         std::string_view pattern("81 BD C0 03 00 00 02 10 00 00");
         auto patchAddress = (void*) scanner::GetAddressFromWholeModule(exeModule, pattern, 10);
@@ -2383,10 +2497,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Red Dead Redemption 2
-    else if (exeName == "rdr2.exe")
+    if (exeName == "rdr2.exe")
     {
         // DLSS, vendor gate called before NGX init, cmp vendor, 2 -> cmp al, al
         std::string_view patternDLSS("48 85 C0 74 0A 80 B8 D9 1C 00 00 02 0F 94 C3");
@@ -2429,7 +2544,13 @@ static void CheckForPatch()
         }
         _patchResult = patchAddressDLSS != nullptr && patchAddressReflex != nullptr && patchAddressNvApi != nullptr &&
                        patchAddressMenu != nullptr;
+        return;
     }
+}
+
+// DLSSG / Extra
+static void CheckForDLSSGPatch(const std::string& exeName, HMODULE exeModule)
+{
 
     // DLSSG / Extra
 
@@ -2476,6 +2597,7 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG
@@ -2487,15 +2609,15 @@ static void CheckForPatch()
     // Fatekeeper, Gothic 1 Remake, The Sinking City 2, DragonSword : Awakening, The Mound: Omen of Cthulhu, 1666:
     // Amsterdam, Breathedge 2, Crimson Moon, RuneScape: Dragonwilds, Clive Barker's Hellraiser: Revival, Guns of
     // Eschaton, EXODUS Demo, Ranch Simulator
-    else if (CHECK_UE(keeper) || CHECK_UE(paganidol) || CHECK_UE(bloodlines2) || CHECK_UE(stygian) ||
-             CHECK_UE(voyagesteam) || exeName == "acr.exe" || CHECK_UE(ghost) || CHECK_UE(styx3) || CHECK_UE(sevgame) ||
-             CHECK_UE(highonlife2) || CHECK_UE(farfarwest) || CHECK_UE(brimstone) || CHECK_UE(imjch) ||
-             CHECK_UE(cjsteam) || CHECK_UE(stvoyagersteam) || CHECK_UE(smb) || CHECK_UE(pagodasteam) ||
-             CHECK_UE(conansandbox) || CHECK_UE(roguecore) || CHECK_UE(grounded2steam) || CHECK_UE(slasher) ||
-             CHECK_UE(g1r) || exeName == "thesinkingcity2.exe" || CHECK_UE(dsclient) || CHECK_UE(themound) ||
-             exeName == "1666amsterdam.exe" || CHECK_UE(breathedge2) || CHECK_UE(crimsonmoonngsteam) ||
-             CHECK_UE(rsdragonwilds) || CHECK_UE(hellraiser) || CHECK_UE(gunsofeschaton) || CHECK_UE(exodus) ||
-             CHECK_UE(ranch_simulator))
+    if (CHECK_UE(keeper) || CHECK_UE(paganidol) || CHECK_UE(bloodlines2) || CHECK_UE(stygian) ||
+        CHECK_UE(voyagesteam) || exeName == "acr.exe" || CHECK_UE(ghost) || CHECK_UE(styx3) || CHECK_UE(sevgame) ||
+        CHECK_UE(highonlife2) || CHECK_UE(farfarwest) || CHECK_UE(brimstone) || CHECK_UE(imjch) || CHECK_UE(cjsteam) ||
+        CHECK_UE(stvoyagersteam) || CHECK_UE(smb) || CHECK_UE(pagodasteam) || CHECK_UE(conansandbox) ||
+        CHECK_UE(roguecore) || CHECK_UE(grounded2steam) || CHECK_UE(slasher) || CHECK_UE(g1r) ||
+        exeName == "thesinkingcity2.exe" || CHECK_UE(dsclient) || CHECK_UE(themound) ||
+        exeName == "1666amsterdam.exe" || CHECK_UE(breathedge2) || CHECK_UE(crimsonmoonngsteam) ||
+        CHECK_UE(rsdragonwilds) || CHECK_UE(hellraiser) || CHECK_UE(gunsofeschaton) || CHECK_UE(exodus) ||
+        CHECK_UE(ranch_simulator))
     {
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
         uintptr_t start = 0;
@@ -2510,10 +2632,11 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, Subnautica 2
-    else if (CHECK_UE(subnautica2))
+    if (CHECK_UE(subnautica2))
     {
         // Regular SL patch
         std::string_view pattern1("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
@@ -2583,11 +2706,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 1;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG
     // Deep Rock Galactic, Black Myth: Wukong, Lords of the Fallen 2023
-    else if (CHECK_UE(fsd) || CHECK_UE(b1) || CHECK_UE(lotf2))
+    if (CHECK_UE(fsd) || CHECK_UE(b1) || CHECK_UE(lotf2))
     {
         std::string_view pattern2("75 ? B9 ? ? ? ? C6 05 ? ? ? ? ? 89 0D");
         auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 0);
@@ -2597,11 +2721,12 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0xEB };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG
     // Banishers: Ghosts of New Eden, Jusant
-    else if (CHECK_UE(banishers) || CHECK_UE(asc))
+    if (CHECK_UE(banishers) || CHECK_UE(asc))
     {
         //// Makes the game always tag resources, this means that DLSSG inputs work but Nukem's mod doesn't
         // std::string_view pattern2("48 83 EC ? E8 ? ? ? ? 84 C0 75 ? 48 83 C4 ? C3 65 48 8B 04 25 ? ? ? ? BA");
@@ -2625,10 +2750,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
             patcher::PatchAddress(patchAddressDLSSGCheck1, &patch);
         }
+        return;
     }
 
     // Disable dilated MVs, Palworld
-    else if (CHECK_UE(palworld))
+    if (CHECK_UE(palworld))
     {
         std::string_view pattern2("83 FE ? 0F B6 C8");
         auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 2);
@@ -2638,13 +2764,14 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x00 };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG
     //
     // Witchfire, Ghostrunner 2, Deliver Us Mars, Layers of Fear (2023), The Thaumaturge, The Midnight Walk, Windrose
-    else if (CHECK_UE(witchfire) || CHECK_UE(ghostrunner2) || CHECK_UE(deliverusmars) || CHECK_UE(layersoffear) ||
-             CHECK_UE(thethaumaturge) || CHECK_UE(themidnightwalk) || CHECK_UE(windrose))
+    if (CHECK_UE(witchfire) || CHECK_UE(ghostrunner2) || CHECK_UE(deliverusmars) || CHECK_UE(layersoffear) ||
+        CHECK_UE(thethaumaturge) || CHECK_UE(themidnightwalk) || CHECK_UE(windrose))
     {
         std::string_view pattern(
             "80 3D ? ? ? ? ? 74 0D 80 3D ? ? ? ? ? 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? E8 ? ? ? ? 84 C0 75");
@@ -2660,10 +2787,11 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 34;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, The First Berserker: Khazan
-    else if (CHECK_UE(bbq))
+    if (CHECK_UE(bbq))
     {
         std::string_view pattern("75 ? C7 05 ? ? ? ? ? ? ? ? C6 05 ? ? ? ? ? B8 02 00 00 00");
         uintptr_t start = 0;
@@ -2678,11 +2806,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 24;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, EVERSPACE 2
     // inline patch
-    else if (CHECK_UE(es2))
+    if (CHECK_UE(es2))
     {
         // DLSSG, Deep DVC
         std::string_view patternDLSSGCheck1("81 3D ? ? ? ? ? ? ? ? 0F 85 ? ? ? ? E8 ? ? ? ? 84 C0");
@@ -2715,14 +2844,15 @@ static void CheckForPatch()
         }
 
         _patchResult = patchAddressDLSSGCheck1 != nullptr;
+        return;
     }
 
     // DLSSG
     // inline patch
     //
     // Project Borealis: Prologue, Atomic Heart, ARK: Survival Ascended, Little Nightmares III, Stellar Blade
-    else if (CHECK_UE(projectborealis) || CHECK_UE(atomicheart) || exeName == "arkascended.exe" ||
-             exeName == "littlenightmaresiii.exe" || CHECK_UE(sb))
+    if (CHECK_UE(projectborealis) || CHECK_UE(atomicheart) || exeName == "arkascended.exe" ||
+        exeName == "littlenightmaresiii.exe" || CHECK_UE(sb))
     {
         std::string_view pattern("80 3D ? ? ? ? ? 74 0D 80 3D ? ? ? ? ? 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? 81 "
                                  "3D ? ? ? ? ? ? ? ? 74");
@@ -2738,11 +2868,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 46;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, Redfall
     // inline patch
-    else if (exeName == "redfall.exe")
+    if (exeName == "redfall.exe")
     {
         std::string_view pattern2("80 3D ? ? ? ? ? 74 0D 80 3D ? ? ? ? ? 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? "
                                   "81 3D ? ? ? ? ? ? ? ? 0F 85");
@@ -2753,11 +2884,12 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG, The Outer Worlds 2
     // inline patch
-    else if (CHECK_UE(theouterworlds2))
+    if (CHECK_UE(theouterworlds2))
     {
         std::string_view pattern(
             "44 38 ? ? ? ? ? 0F 85 ? ? ? ? 44 38 ? ? ? ? ? 0F 85 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
@@ -2773,11 +2905,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 38;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, FINAL FANTASY VII REBIRTH
     // inline patch
-    else if (exeName == "ff7rebirth_.exe")
+    if (exeName == "ff7rebirth_.exe")
     {
         std::string_view pattern2("48 85 C9 0F 84 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
         auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 9);
@@ -2787,11 +2920,12 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG, Directive 8020
     // inline patch
-    else if (CHECK_UE(directive8020))
+    if (CHECK_UE(directive8020))
     {
         std::string_view pattern("80 3D ? ? ? ? ? 74 0D 80 3D ? ? ? ? ? 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? 81 "
                                  "3D ? ? ? ? ? ? ? ? 74");
@@ -2807,11 +2941,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 46;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // LEGO Batman: Legacy of the Dark Knight
     // inline patch
-    else if (CHECK_UE(legobatmanlotdk))
+    if (CHECK_UE(legobatmanlotdk))
     {
         std::string_view pattern("0F 85 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85");
         uintptr_t start = 0;
@@ -2826,11 +2961,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, Gears of War: E-Day
     // inline patch
-    else if (exeName == "goweday-steam.exe")
+    if (exeName == "goweday-steam.exe")
     {
         // SL checks
         std::string_view pattern("75 1C 81 3D ? ? ? ? ? ? ? ? 74");
@@ -2876,11 +3012,12 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
             patcher::PatchAddress(patchAddress4, &patch);
         }
+        return;
     }
 
     // DLSSG, Gears of War: E-Day (Xbox / Game Pass)
     // inline patch
-    else if (exeName == "goweday.exe")
+    if (exeName == "goweday.exe")
     {
         // SL checks
         std::string_view pattern("75 1C 81 3D ? ? ? ? DE 10 00 00 74");
@@ -2926,10 +3063,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
             patcher::PatchAddress(patchAddress4, &patch);
         }
+        return;
     }
 
     // DLSSG, STAR WARS Jedi: Survivor
-    else if (exeName == "jedisurvivor.exe")
+    if (exeName == "jedisurvivor.exe")
     {
         std::string_view pattern2(
             "80 3D ? ? ? ? ? 74 09 80 3D ? ? ? ? ? 74 2D 80 3D ? ? ? ? ? 75 24 E8 ? ? ? ? 84 C0 74");
@@ -2940,10 +3078,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x0C, 0x01 };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG, Icarus
-    else if (CHECK_UE(icarus))
+    if (CHECK_UE(icarus))
     {
         std::string_view pattern2(
             "80 3D ? ? ? ? ? 74 09 80 3D ? ? ? ? ? 74 24 80 3D ? ? ? ? ? 75 1B E8 ? ? ? ? 84 C0 74");
@@ -2954,10 +3093,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x0C, 0x01 };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG, Bellwright
-    else if (CHECK_UE(bellwrightgame))
+    if (CHECK_UE(bellwrightgame))
     {
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
         uintptr_t start = 0;
@@ -2987,10 +3127,11 @@ static void CheckForPatch()
         }
 
         _patchResult = patched || patchAddress2 != nullptr;
+        return;
     }
 
     // DLSSG, METAL GEAR SOLID Δ: SNAKE EATER
-    else if (CHECK_UE(mgsdelta))
+    if (CHECK_UE(mgsdelta))
     {
         // Make slForceTagging always return true
         std::string_view pattern2("48 83 EC 28 65 48 8B 04 25 58 00 00 00 B9 E4 00 00 00 48 8B 00 8B 04 01 39 ? ? ? ? "
@@ -3014,12 +3155,13 @@ static void CheckForPatch()
         //     std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
         //     patcher::PatchAddress(patchAddressDLSSGCheck1, &patch);
         // }
+        return;
     }
 
     // DLSSG, S.T.A.L.K.E.R. 2: Heart of Chornobyl
     // inline patch
     // Both DLSS and SL checks are xrefs to the general isNvidia CMP
-    else if (CHECK_UE(stalker2))
+    if (CHECK_UE(stalker2))
     {
         std::string_view pattern("E8 ? ? ? ? 84 C0 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? F6 05");
         uintptr_t start = 0;
@@ -3034,11 +3176,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // Halo: Campaign Evolved
     // inline patch
-    else if (exeName == "halocampaignevolved.exe")
+    if (exeName == "halocampaignevolved.exe")
     {
         std::string_view pattern("80 3D ? ? ? ? ? 74 0D 80 3D ? ? ? ? ? 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? 81 "
                                  "3D ? ? ? ? ? ? ? ? 74");
@@ -3054,10 +3197,11 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 46;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, Clair Obscur: Expedition 33 (+ GOG)
-    else if (CHECK_UE(sandfall) || CHECK_UE(sandfallgog))
+    if (CHECK_UE(sandfall) || CHECK_UE(sandfallgog))
     {
         // DLSSG Streamline checks
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
@@ -3083,10 +3227,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x0C, 0x01 };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG, Avowed
-    else if (CHECK_UE(avowed))
+    if (CHECK_UE(avowed))
     {
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
         uintptr_t start = 0;
@@ -3119,10 +3264,11 @@ static void CheckForPatch()
                 }
             } while (patchAddress2 != nullptr);
         }
+        return;
     }
 
     // DLSSG, Mortal Shell II
-    else if (CHECK_UE(mortalshell2))
+    if (CHECK_UE(mortalshell2))
     {
         {
             std::string_view pattern("E8 ? ? ? ? 84 C0 75 ? C7 05");
@@ -3160,11 +3306,12 @@ static void CheckForPatch()
                 patcher::PatchAddress(patchAddress2, &patch);
             }
         }
+        return;
     }
 
     // DLSSG, Beast of Reincarnation
     // SL plugin added with Update 1.0.9
-    else if (CHECK_UE(beastofreincarnation))
+    if (CHECK_UE(beastofreincarnation))
     {
         std::string_view pattern(
             "80 3D ? ? ? ? ? 74 0D 80 3D ? ? ? ? ? 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? E8 ? ? ? ? 84 C0 75");
@@ -3180,11 +3327,12 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, The Blood of Dawnwalker (+ WinGDK)
     // inline patch
-    else if (exeName == "dawnwalker.exe" || CHECK_UE(dawnwalker))
+    if (exeName == "dawnwalker.exe" || CHECK_UE(dawnwalker))
     {
         std::string_view pattern(
             "44 38 ? ? ? ? ? 0F 85 ? ? ? ? 44 38 ? ? ? ? ? 0F 85 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F");
@@ -3200,10 +3348,11 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, Valor Mortis
-    else if (CHECK_UE(valormortis))
+    if (CHECK_UE(valormortis))
     {
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
         uintptr_t start = 0;
@@ -3238,10 +3387,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
             patcher::PatchAddress(patchAddress3, &patch);
         }
+        return;
     }
 
     // DLSSG, Rivage
-    else if (CHECK_UE(rivage))
+    if (CHECK_UE(rivage))
     {
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
         uintptr_t start = 0;
@@ -3266,11 +3416,12 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x0C, 0x01 };
             patcher::PatchAddress(patchAddress2, &patch);
         }
+        return;
     }
 
     // DLSSG, Borderlands 4
     // SL checks are CALLs/xrefs to the 2nd isNvidia CMP below the DLSS CMP check
-    else if (exeName == "borderlands4.exe")
+    if (exeName == "borderlands4.exe")
     {
         std::string_view pattern("0F 85 ? ? ? ? E8 ? ? ? ? 84 C0 0F 84 ? ? ? ? B8");
         uintptr_t start = 0;
@@ -3310,10 +3461,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch = { 0x0C, 0x01 };
             patcher::PatchAddress(patchAddress3, &patch);
         }
+        return;
     }
 
     // DLSSG, Hogwarts Legacy
-    else if (exeName == "hogwartslegacy.exe")
+    if (exeName == "hogwartslegacy.exe")
     {
         // SL checks
         std::string_view pattern("75 ? C7 05 ? ? ? ? 02 00 00 00 B8 02 00 00 00");
@@ -3347,10 +3499,11 @@ static void CheckForPatch()
             std::vector<BYTE> patch3 = { 0x0C, 0x01 };
             patcher::PatchAddress(patchAddress3, &patch3);
         }
+        return;
     }
 
     // DLSSG, Mafia: The Old Country
-    else if (exeName == "mafiatheoldcountry.exe")
+    if (exeName == "mafiatheoldcountry.exe")
     {
         std::string_view pattern("80 3D ? ? ? ? ? 0F 94 C0 80 3D ? ? ? ? ? 0F 95 C1 08 C1 BE 01 00 00 00 80 F9 01 0F "
                                  "85 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? E8 ? ? ? ? 84 C0 0F 84");
@@ -3366,10 +3519,11 @@ static void CheckForPatch()
                 start = (uintptr_t) patchAddress + 54;
             }
         } while (patchAddress != nullptr);
+        return;
     }
 
     // DLSSG, Sackboy
-    else if (CHECK_UE(sackboy))
+    if (CHECK_UE(sackboy))
     {
         // DLSSG Streamline checks
         std::string_view pattern("0F 84 ? ? ? ? 48 8B 5D ? 45 33 F6");
@@ -3475,10 +3629,11 @@ static void CheckForPatch()
             patcher::PatchAddress(patchAddress, &patch);
             _patchResult = true;
         }
+        return;
     }
 
     // Streamline, No Man's Sky
-    else if (exeName == "nms.exe")
+    if (exeName == "nms.exe")
     {
         // slShutdown on vendor string name comparison
         std::string_view pattern("48 85 C0 0F 84 ? ? ? ? 48 8D 1D ? ? ? ? 48 8B CB");
@@ -3507,58 +3662,18 @@ static void CheckForPatch()
 
             _patchResult = true;
         }
+        return;
     }
+}
 
-    //// Crimson Desert
-    // else if (exeName == "NOT-crimsondesert.exe")
-    //{
-    //     // Emulate only the tiny post-helper state for the DLSS path.
-    //     std::string patternCodeCave;
+static void CheckForPatch()
+{
+    auto exeName = Util::ExePath().filename().string();
+    std::transform(exeName.begin(), exeName.end(), exeName.begin(), ::tolower);
+    auto exeModule = GetModuleHandle(nullptr);
 
-    //    for (int i = 0; i < 512; i++)
-    //    {
-    //        if (i != 0)
-    //            patternCodeCave += ' ';
-
-    //        patternCodeCave += "CC";
-    //    }
-
-    //    auto patchAddrCodeCave = (void*) scanner::GetAddress(exeModule, patternCodeCave, 0);
-
-    //    std::string_view patternLocalVendorStateCall(
-    //        "4C 8B BD 20 09 00 00 0F B6 95 30 09 00 00 49 8B CF E8 ? ? ? ? 90 48 8B 4C 24 40");
-    //    auto patchAddrLocalVendorStateCall = (void*) scanner::GetAddress(exeModule, patternLocalVendorStateCall, 17);
-
-    //    if (patchAddrCodeCave != nullptr && patchAddrLocalVendorStateCall != nullptr)
-    //    {
-    //        std::vector<BYTE> cavePatch = {
-    //            0xC6, 0x41, 0x10, 0x01, 0x48, 0x8B, 0x41, 0x08, 0xC6, 0x40, 0x59, 0x01, 0xC3
-    //        };
-    //        patcher::PatchAddress(patchAddrCodeCave, &cavePatch);
-
-    //        intptr_t relativeCall = (intptr_t) patchAddrCodeCave - ((intptr_t) patchAddrLocalVendorStateCall + 5);
-    //        std::vector<BYTE> callPatch = { 0xE8, (BYTE) (relativeCall & 0xFF), (BYTE) ((relativeCall >> 8) & 0xFF),
-    //                                        (BYTE) ((relativeCall >> 16) & 0xFF),
-    //                                        (BYTE) ((relativeCall >> 24) & 0xFF) };
-    //        patcher::PatchAddress(patchAddrLocalVendorStateCall, &callPatch);
-    //    }
-
-    //    // Vendor-class gate bypass
-    //    std::string_view patternStreamlineVendorGate("45 38 6E 1C 0F 84 ? ? ? ? 80 3D ? ? ? ? 01 75 78 41 C6 46 1C
-    //    01"); auto patchAddrStreamlineVendorGate = (void*) scanner::GetAddress(exeModule, patternStreamlineVendorGate,
-    //    0);
-
-    //    if (patchAddrStreamlineVendorGate != nullptr)
-    //    {
-    //        std::vector<BYTE> patch6 = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
-    //        patcher::PatchAddress((void*) ((uintptr_t) patchAddrStreamlineVendorGate + 4), &patch6);
-    //        std::vector<BYTE> patch2 = { 0x90, 0x90 };
-    //        patcher::PatchAddress((void*) ((uintptr_t) patchAddrStreamlineVendorGate + 17), &patch2);
-    //    }
-
-    //    _patchResult = patchAddrCodeCave != nullptr && patchAddrLocalVendorStateCall != nullptr &&
-    //                   patchAddrStreamlineVendorGate != nullptr;
-    //}
+    CheckForDLSSPatch(exeName, exeModule);
+    CheckForDLSSGPatch(exeName, exeModule);
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved)
