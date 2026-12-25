@@ -108,6 +108,7 @@ TEMPLATE FOR NEW ENTRIES
 | INDIKA | ✔️ | N/A |  |
 | INDUSTRIA 2 | ✔️ | ✅ |  |
 | InZOI | ✔️ | ✅ | _Built-in FSR FG is broken when using patcher, stick to DLSSG_ |
+| Judgment | ✔️ | N/A |  |
 | Jurassic World Evolution 2 | ✔️ | ✅ |  |
 | Jurassic World Evolution 3 | ✔️ | ✅ |  |
 | Jusant | ✔️ | ✅ |  |
@@ -117,10 +118,14 @@ TEMPLATE FOR NEW ENTRIES
 | Layers of Fear (2023) | ✔️ | ✅ |  |
 | LEGO Batman: Legacy of the Dark Knight | ✔️ | ✅ |  |
 | Lies of P | ✔️ | N/A |  |
+| Like a Dragon Gaiden: The Man Who Erased His Name | ✔️ | ✅ |  |
+| Like a Dragon: Infinite Wealth | ✔️ | ✅ |  |
 | Like a Dragon: Ishin! | ✔️ | N/A |  |
+| Like a Dragon: Pirate Yakuza in Hawaii | ✔️ | ✅ |  |
 | Little Nightmares III | ✔️ | ✅ | _Game doesn't send a HUDless resource_ |
 | Lords of the Fallen 2023 | ✔️ | ✅ | _To enable DLSS Frame Generation, add `-DLSSFG` as a launch command - [PCGW](https://www.pcgamingwiki.com/wiki/Lords_of_the_Fallen_(2023)#Video)_ |
 | Loopmancer | ✔️ | ⛔ | _SL1_ |
+| Lost Judgment | ✔️ | N/A |  |
 | Lost Records: Bloom & Rage | ✔️ | ✅ |  |
 | Lost Soul Aside | ✔️ | ✅ | _Steam exe_ |
 | Luna Abyss | ✔️ | N/A |  |

@@ -717,6 +717,117 @@ static void CheckForDLSSPatch(const std::string& exeName, HMODULE exeModule)
         return;
     }
 
+    // Judgment
+    if (exeName == "judgment.exe")
+    {
+        // DLSS check 1
+        // Both above strings "PFXDLSS_GetInterface"
+        std::string_view pattern("81 B8 18 76 00 00 DE 10 00 00 0F 85 ? ? ? ? 48");
+
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 10);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress, &patch);
+        }
+
+        // DLSS check 2
+        std::string_view pattern2("81 B8 18 76 00 00 DE 10 00 00 75 7A");
+
+        auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 10);
+
+        if (patchAddress2 != nullptr)
+        {
+            std::vector<BYTE> patch2 = { 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress2, &patch2);
+        }
+
+        _patchResult = patchAddress != nullptr && patchAddress2 != nullptr;
+        return;
+    }
+
+    // Lost Judgment
+    if (exeName == "lostjudgment.exe")
+    {
+        // DLSS check 1
+        // Both above strings "PFXDLSS_GetInterface"
+        std::string_view pattern("81 B8 18 76 00 00 DE 10 00 00 0F 85 ? ? ? ? 48 89");
+
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 10);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress, &patch);
+        }
+
+        // DLSS check 2
+        std::string_view pattern2("81 B8 18 76 00 00 DE 10 00 00 75 7E");
+
+        auto patchAddress2 = (void*) scanner::GetAddress(exeModule, pattern2, 10);
+
+        if (patchAddress2 != nullptr)
+        {
+            std::vector<BYTE> patch2 = { 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress2, &patch2);
+        }
+
+        _patchResult = patchAddress != nullptr && patchAddress2 != nullptr;
+        return;
+    }
+
+    // Like a Dragon Gaiden: The Man Who Erased His Name
+    if (exeName == "likeadragongaiden.exe")
+    {
+        // Above string "PFXDLSS_GetInterface3"
+        std::string_view pattern("81 B8 C0 81 00 00 DE 10 00 00 0F 85 ? ? ? ? 48 89");
+
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 10);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress, &patch);
+            _patchResult = true;
+        }
+        return;
+    }
+
+    // Like a Dragon: Infinite Wealth
+    if (exeName == "likeadragon8.exe")
+    {
+        // Above string "PFXDLSS_GetInterface3"
+        std::string_view pattern("81 B8 C0 81 00 00 DE 10 00 00 0F 85 ? ? ? ? 48 89");
+
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 10);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress, &patch);
+            _patchResult = true;
+        }
+        return;
+    }
+
+    // Like a Dragon: Pirate Yakuza in Hawaii
+    if (exeName == "likeadragonpirates.exe")
+    {
+        // Above string "PFXDLSS_GetInterface3_5"
+        std::string_view pattern("81 B8 A0 99 00 00 DE 10 00 00 0F 85 ? ? ? ? 48 89");
+
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 10);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddress, &patch);
+            _patchResult = true;
+        }
+        return;
+    }
+
     // The Alters
     if (CHECK_UE(thealters))
     {
