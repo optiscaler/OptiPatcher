@@ -2288,6 +2288,77 @@ static void CheckForPatch()
         }
     }
 
+    // Final Fantasy XVI
+    else if (exeName == "ffxvi.exe")
+    {
+        bool patched = false;
+
+        // 2a. Vendor ID gatecheck (sub_7FF62BDBA3B0, +0xA2A3C2):
+        // 81 FA DE 10 00 00       cmp edx, 0x10DE
+        // 0F 85 8F 00 00 00       jne +0x8F        <-- NOP (6 bytes)
+        // 45 84 C9                test r9b, r9b
+        std::string_view vendorPattern("81 FA DE 10 00 00 0F 85 ? ? ? ? 45 84 C9 0F 85 ? ? ? ? 48 8B 99");
+        auto vendorPatchAddr = (void*) scanner::GetAddress(exeModule, vendorPattern, 6);
+
+        if (vendorPatchAddr != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(vendorPatchAddr, &patch);
+            patched = true;
+        }
+
+        // 2b. sl.interposer.dll NVIDIA signature check - optional (sub_7FF62BD93BA4, +0xA03D05):
+        // 48 8D 4D C0             lea rcx, [rbp-0x40]
+        // E8 ?? ?? ?? ??          call VerifyNvidiaSignature
+        // 84 C0                   test al, al
+        // 74 A9                   je fail          <-- NOP (2 bytes)
+        std::string_view sigPattern("48 8D 4D C0 E8 ? ? ? ? 84 C0 74 ? 48 8D 4D C0 FF 15 ? ? ? ? 48 89 43 48 48 85 C0");
+        auto sigPatchAddr = (void*) scanner::GetAddress(exeModule, sigPattern, 11);
+
+        if (sigPatchAddr != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x90, 0x90 };
+            patcher::PatchAddress(sigPatchAddr, &patch);
+            patched = true;
+        }
+
+        // 2c. Skip AGS D3D12CreateDevice so Streamline creates the device instead (sub_7FF62BDB7444, +0xA27572):
+        // Avoids the crash on boot when game detects AMD device
+        // 48 8B 8F F0 12 00 00    mov rcx, [rdi+0x12F0]
+        // 48 85 C9                test rcx, rcx          <-- patch to: 48 31 C9 (xor rcx, rcx -> ZF=1)
+        // 0F 84 83 00 00 00       je +0x83               (always jumps to 0x7FF62BDB7605)
+        std::string_view agsPattern("48 8B 8F F0 12 00 00 48 85 C9 0F 84 ? ? ? ? 48 8B 87 A0 0D 00 00");
+        auto agsPatchAddr = (void*) scanner::GetAddress(exeModule, agsPattern, 7);
+
+        if (agsPatchAddr != nullptr)
+        {
+            // xor rcx, rcx (rcx is dead on the taken branch to 0x7FF62BDB7605)
+            std::vector<BYTE> patch = { 0x48, 0x31, 0xC9 };
+            patcher::PatchAddress(agsPatchAddr, &patch);
+            patched = true;
+        }
+
+        // 1. slIsFeatureSupported result flags (sub_7FF62BD95294, +0xA05365):
+        // 40 32 F6                xor sil, sil
+        // 0F B6 47 08             movzx eax, byte ptr [rdi+0x8]
+        // 0F BA F0 02             btr eax, 2
+        // 0F B6 C8                movzx ecx, al
+        // 40 0F B6 C6             movzx eax, sil   <-- patch here (6 bytes): or ecx, 7; nop; nop; nop
+        std::string_view featurePattern(
+            "40 32 F6 0F B6 47 08 0F BA F0 02 0F B6 C8 40 0F B6 C6 0B C8 0F BA F1 03 88 4F 08");
+        auto featurePatchAddr = (void*) scanner::GetAddress(exeModule, featurePattern, 14);
+
+        if (featurePatchAddr != nullptr)
+        {
+            // or ecx, 7 (bit 0 = DLSS, bit 1 = DLSS-G, bit 2 = Reflex) + 3x nop
+            std::vector<BYTE> patch = { 0x83, 0xC9, 0x07, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(featurePatchAddr, &patch);
+            patched = true;
+        }
+
+        _patchResult = patched;
+    }
+
     // Jurassic World Evolution 2
     else if (exeName == "jwe2.exe")
     {

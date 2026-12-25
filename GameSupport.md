@@ -73,6 +73,7 @@ TEMPLATE FOR NEW ENTRIES
 | Fatekeeper | ✔️ | ✅ |  |
 | FINAL FANTASY VII REBIRTH | ✔️ | ✅ |  |
 | FINAL FANTASY XIV Online | ✔️ | N/A |  |
+| FINAL FANTASY XVI | ✔️ | ✅ |  |
 | Five Nights at Freddy's: Security Breach | ✔️ | N/A |  |
 | Flintlock: The Siege of Dawn | ✔️ | ✅ |  |
 | Forgive Me Father 2 | ✔️ | ✅ |  |
