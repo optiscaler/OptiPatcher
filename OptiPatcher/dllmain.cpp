@@ -2431,6 +2431,23 @@ static void CheckForPatch()
                        patchAddressMenu != nullptr;
     }
 
+    // Palworld is in the DLSSG chain below, so its extra patches can't be an else if of that chain
+    if (CHECK_UE(palworld))
+    {
+        // Keep r.FidelityFX.FI.OverrideSwapChainDX12 off, as on Nvidia. Palworld writes !IsRHIDeviceNVIDIA() into
+        // [/Script/FFXFSRSettings.FFXFSRSettings] of Engine.ini once a session and turns DLSSG off while that cvar is
+        // set, so from the second launch on DLSSG never reached OptiScaler on AMD and Intel.
+        // movzx edi, al / xor dil, 1 -> xor edi, edi
+        std::string_view patternFfxSwapChain("E8 ? ? ? ? 0F B6 F8 40 80 F7 01 C6 45 ? 00 4C 8D 35");
+        auto patchAddressFfxSwapChain = (void*) scanner::GetAddress(exeModule, patternFfxSwapChain, 5);
+
+        if (patchAddressFfxSwapChain != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x31, 0xFF, 0x90, 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddressFfxSwapChain, &patch);
+        }
+    }
+
     // DLSSG / Extra
 
     // DLSSG
