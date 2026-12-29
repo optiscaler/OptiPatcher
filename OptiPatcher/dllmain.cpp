@@ -2878,6 +2878,57 @@ static void CheckForDLSSGPatch(const std::string& exeName, HMODULE exeModule)
         return;
     }
 
+    // Reflex
+    //
+    // Ghostrunner
+    if (CHECK_UE(ghostrunner))
+    {
+        // IsRHIDeviceNVIDIA checks in the UE Reflex module, the menu option is greyed out without them
+        static constexpr std::string_view patterns[] = {
+            // Latency markers, flash indicator
+            "E8 ? ? ? ? 84 C0 74 ? 80 7B 19 00",
+            // Low latency mode, availability and flags
+            "E8 ? ? ? ? 84 C0 74 ? 80 7B 13 00",
+            // Low latency mode, sleep
+            "E8 ? ? ? ? 84 C0 0F 84 ? ? ? ? 80 7B 13 00",
+            // Driver version and sleep status queries on init
+            "E8 ? ? ? ? 84 C0 0F 84 8A 00 00 00 48 8D 94 24 C0 00 00 00 48 8D 4C 24 20 E8",
+        };
+
+        std::vector<BYTE> patch = { 0x0C, 0x01 };
+
+        for (const auto& pattern : patterns)
+        {
+            uintptr_t start = 0;
+            void* patchAddress = nullptr;
+            do
+            {
+                patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5, start);
+                if (patchAddress != nullptr)
+                {
+                    patcher::PatchAddress(patchAddress, &patch);
+                    start = (uintptr_t) patchAddress;
+                }
+            } while (patchAddress != nullptr);
+        }
+
+        // Game bug: applying the settings looks up "LatencyMarker" twice, so the low latency mode never gets enabled.
+        // Point the second lookup to the "MaxTickRateHandler" name, taken from where the Reflex module unregisters it.
+        std::string_view patternName("49 8B 06 4C 8B C5 48 8B 15 ? ? ? ? 49 8B CE FF 50 20");
+        auto nameAddress = scanner::GetOffsetFromInstruction(exeModule, patternName, 9);
+
+        std::string_view patternLookup("0F 8F D7 00 00 00 48 8B 1D ? ? ? ? E8 ? ? ? ? 48 8B C8 48 8D 54 24 30");
+        auto lookupAddress = scanner::GetAddress(exeModule, patternLookup, 9);
+
+        if (nameAddress != NULL && lookupAddress != NULL)
+        {
+            auto offset = (int32_t) (nameAddress - (lookupAddress + sizeof(int32_t)));
+            std::vector<BYTE> patchLookup((BYTE*) &offset, (BYTE*) &offset + sizeof(offset));
+            patcher::PatchAddress((void*) lookupAddress, &patchLookup);
+        }
+        return;
+    }
+
     // DLSSG
     //
     // Witchfire, Ghostrunner 2, Deliver Us Mars, Layers of Fear (2023), The Thaumaturge, The Midnight Walk, Windrose
