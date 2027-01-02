@@ -2709,6 +2709,35 @@ static void CheckForDLSSGPatch(const std::string& exeName, HMODULE exeModule)
 
     // DLSSG / Extra
 
+    // FSR's swapchain override, Palworld
+    //
+    // The game forces DLSSG off while r.FidelityFX.FI.OverrideSwapChainDX12 is on, and without an Nvidia GPU it saves
+    // it as on. No return, the DLSSG patch below is needed too
+    if (CHECK_UE(palworld))
+    {
+        // Don't force DLSSG off, Streamline gets the swapchain either way
+        std::string_view patternCheck("0F B6 DB 85 C0 41 0F 45 DF");
+        auto patchAddressCheck = (void*) scanner::GetAddress(exeModule, patternCheck, 5);
+
+        if (patchAddressCheck != nullptr)
+        {
+            // cmovne ebx, r15d
+            std::vector<BYTE> patch = { 0x90, 0x90, 0x90, 0x90 };
+            patcher::PatchAddress(patchAddressCheck, &patch);
+        }
+
+        // Save it as off like with Nvidia, it's read on the next launch
+        std::string_view patternConfig("40 80 F7 01 C6 45 ? 00 4C 8D 35");
+        auto patchAddressConfig = (void*) scanner::GetAddress(exeModule, patternConfig, 0);
+
+        if (patchAddressConfig != nullptr)
+        {
+            // xor dil, 1 -> xor dil, dil
+            std::vector<BYTE> patch = { 0x40, 0x30, 0xFF, 0x90 };
+            patcher::PatchAddress(patchAddressConfig, &patch);
+        }
+    }
+
     // DLSSG
     //
     // The Talos Principle 2, Hell is Us (+ Demo), Robocop: Rogue City, Supraworld, The Talos Principle Reawakened,
