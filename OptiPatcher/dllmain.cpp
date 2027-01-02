@@ -603,6 +603,23 @@ static void CheckForDLSSPatch(const std::string& exeName, HMODULE exeModule)
     // inline patch
     if (CHECK_UE(townfall))
     {
+        bool allPatched = true;
+
+        // DLSS check
+        std::string_view pattern("E8 ? ? ? ? 44 8B C0 E8 ? ? ? ? 84 C0 75");
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 13);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x0C, 0x01 };
+            patcher::PatchAddress(patchAddress, &patch);
+        }
+        else
+        {
+            allPatched = false;
+        }
+
+        // Reflex inline patches
         struct PatchEntry
         {
             std::string_view pattern;
@@ -610,7 +627,6 @@ static void CheckForDLSSPatch(const std::string& exeName, HMODULE exeModule)
         };
 
         static const PatchEntry patches[] = {
-            { "48 8D ? ? ? ? ? E8 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F", 12 },       // DLSS check
             { "0F 84 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85 ? ? ? ? 40 38 79", 6 }, // Reflex check 1
             { "0F 85 ? ? ? ? 81 3D ? ? ? ? ? ? ? ? 0F 85", 6 },                  // Reflex check 2
             { "74 14 81 3D ? ? ? ? ? ? ? ? 75 08", 2 },                          // Reflex check 3
@@ -620,15 +636,13 @@ static void CheckForDLSSPatch(const std::string& exeName, HMODULE exeModule)
 
         static const std::vector<BYTE> patchBytes = { 0x39, 0xC0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
 
-        bool allPatched = true;
-
         for (const auto& entry : patches)
         {
-            auto patchAddress = (void*) scanner::GetAddress(exeModule, entry.pattern, entry.offset);
+            auto reflexPatchAddress = (void*) scanner::GetAddress(exeModule, entry.pattern, entry.offset);
 
-            if (patchAddress != nullptr)
+            if (reflexPatchAddress != nullptr)
             {
-                patcher::PatchAddress(patchAddress, &patchBytes);
+                patcher::PatchAddress(reflexPatchAddress, &patchBytes);
             }
             else
             {
