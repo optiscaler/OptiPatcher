@@ -2167,6 +2167,21 @@ static void CheckForDLSSPatch(const std::string& exeName, HMODULE exeModule)
         return;
     }
 
+    // PAYDAY 3
+    if (CHECK_UE(payday3))
+    {
+        std::string_view pattern("46 8B 24 20 E8 ? ? ? ? 84 C0 75");
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 9);
+
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x0C, 0x01 };
+            patcher::PatchAddress(patchAddress, &patch);
+            _patchResult = true;
+        }
+        return;
+    }
+
     // Phantom Blade Zero
     if (exeName == "pbz.exe")
     {
@@ -2909,9 +2924,10 @@ static void CheckForDLSSGPatch(const std::string& exeName, HMODULE exeModule)
 
     // DLSSG
     //
-    // Witchfire, Ghostrunner 2, Deliver Us Mars, Layers of Fear (2023), The Thaumaturge, The Midnight Walk, Windrose
+    // Witchfire, Ghostrunner 2, Deliver Us Mars, Layers of Fear (2023), The Thaumaturge, The Midnight Walk, Windrose,
+    // PAYDAY 3
     if (CHECK_UE(witchfire) || CHECK_UE(ghostrunner2) || CHECK_UE(deliverusmars) || CHECK_UE(layersoffear) ||
-        CHECK_UE(thethaumaturge) || CHECK_UE(themidnightwalk) || CHECK_UE(windrose))
+        CHECK_UE(thethaumaturge) || CHECK_UE(themidnightwalk) || CHECK_UE(windrose) || CHECK_UE(payday3))
     {
         std::string_view pattern(
             "80 3D ? ? ? ? ? 74 0D 80 3D ? ? ? ? ? 0F 84 ? ? ? ? 80 3D ? ? ? ? ? 0F 85 ? ? ? ? E8 ? ? ? ? 84 C0 75");
