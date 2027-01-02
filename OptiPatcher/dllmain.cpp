@@ -1013,20 +1013,35 @@ static void CheckForDLSSPatch(const std::string& exeName, HMODULE exeModule)
     // Remastered, Chernobylite 2: Exclusion Zone, Commandos: Origins, MindsEye, Frostpunk 2, Celestial Empire, Alien:
     // Rogue Incursion Evolved Edition, Manor Lords, Nobody Wants to Die, Fort Solis, Spirit of the North 2, Tokyo
     // Xtreme Racer/Shutokou Battle, INDUSTRIA 2, REANIMAL (+ Demo), Keeper (+WinGDK PaganIdol exe), Stygian: Outer
-    // Gods, Tormented Souls 2, Assetto Corsa Rally, SpongeBob SquarePants: Titans of the Tide, Echoes of the End:
-    // Enhanced Edition, Supraworld, Solasta II, Carmageddon: Rogue Shift, Half Sword, I Am Jesus Christ, Star Trek:
-    // Voyager - Across the Unknown, Grounded 2
+    // Gods, Assetto Corsa Rally, SpongeBob SquarePants: Titans of the Tide, Echoes of the End: Enhanced Edition,
+    // Supraworld, Solasta II, Carmageddon: Rogue Shift, Half Sword, I Am Jesus Christ, Star Trek: Voyager - Across the
+    // Unknown, Grounded 2
     if (CHECK_UE(ninjagaiden2black) || CHECK_UE(hellisus) || CHECK_UE(brothers) || CHECK_UE(otherskin) ||
         CHECK_UE(thesinkingcityremastered) || CHECK_UE(chernobylite2) || CHECK_UE(commandos) || CHECK_UE(mindseye) ||
         CHECK_UE(frostpunk2) || CHECK_UE(china_builder_06) || CHECK_UE(midnight) || CHECK_UE(manorlords) ||
         CHECK_UE(detnoir) || CHECK_UE(sycamore) || CHECK_UE(sotn2) || CHECK_UE(tokyoxtremeracer) ||
         CHECK_UE(industria_2) || exeName == "reanimal.exe" || CHECK_UE(keeper) || CHECK_UE(paganidol) ||
-        CHECK_UE(stygian) || CHECK_UE(tormentedsouls2) || exeName == "acr.exe" || CHECK_UE(ghost) ||
-        CHECK_UE(thedarken) || CHECK_UE(supraworld) || CHECK_UE(brimstone) || CHECK_UE(carma) ||
-        CHECK_UE(halfswordue5) || CHECK_UE(imjch) || CHECK_UE(stvoyagersteam) || CHECK_UE(grounded2steam))
+        CHECK_UE(stygian) || exeName == "acr.exe" || CHECK_UE(ghost) || CHECK_UE(thedarken) || CHECK_UE(supraworld) ||
+        CHECK_UE(brimstone) || CHECK_UE(carma) || CHECK_UE(halfswordue5) || CHECK_UE(imjch) ||
+        CHECK_UE(stvoyagersteam) || CHECK_UE(grounded2steam))
     {
         std::string_view pattern("84 C0 49 8B C7 74 03 49 8B C5 46 8B 34 30 E8 ? ? ? ? 84 C0 75");
         auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 19);
+        if (patchAddress != nullptr)
+        {
+            std::vector<BYTE> patch = { 0x0C, 0x01 };
+            patcher::PatchAddress(patchAddress, &patch);
+            _patchResult = true;
+        }
+        return;
+    }
+
+    // Tormented Souls 2
+    if (CHECK_UE(tormentedsouls2))
+    {
+        std::string_view pattern("BA 74 11 00 00 84 C0 75");
+        auto patchAddress = (void*) scanner::GetAddress(exeModule, pattern, 5);
+
         if (patchAddress != nullptr)
         {
             std::vector<BYTE> patch = { 0x0C, 0x01 };
